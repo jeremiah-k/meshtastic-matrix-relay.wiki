@@ -209,21 +209,6 @@ class Plugin(BasePlugin):
 
 Activate this plugin in your `config.yaml` just like you did with the `simple_responder` plugin.
 
-## Legacy Plugin Support
-
-If you're updating an existing plugin that uses the older initialization pattern, it will continue to work. The older pattern looks like this:
-
-```python
-class Plugin(BasePlugin):
-    plugin_name = "my_plugin"
-
-    def __init__(self):
-        self.plugin_name = "my_plugin"  # Set before calling super()
-        super().__init__()
-```
-
-However, for new plugins, the simplified approach shown in the examples above is recommended.
-
 ## Useful Functions from Other Modules
 
 Besides the methods in `BasePlugin`, there are several functions in the relay's codebase you can use to avoid reinventing the wheel:
