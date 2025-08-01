@@ -21,7 +21,7 @@ With the release of v1.0, there are some important changes to plugin development
   from mmrelay.matrix_utils import bot_command
   ```
 
-- **Matrix Client Usage**: Always use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically. Never call `connect_matrix()` directly in your plugins, as this will reinitialize the client and cause unnecessary credential reloading.
+- **Matrix Client Usage**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
 
 - **Configuration Path**: Configuration is now stored at `~/.mmrelay/config.yaml` by default
 
@@ -200,12 +200,12 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
         return False
     ```
 
-    > ⚠️ **Important Note**: Never call `connect_matrix()` directly in your plugins. Always use the `send_matrix_message()` method provided by `BasePlugin`. This method handles client initialization, error checking, and prevents unnecessary credential reloading.
+    > 💡 **Tip**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
 
 -   **Meshtastic Utilities**:
-    -   Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles all the connection management and queuing automatically.
-    -   Use the `is_direct_message(packet)` method to check if a message is a direct message to the relay.
-    -   Use the `get_my_node_id()` method to get the relay's node ID if needed for custom logic.
+    -   Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles connection management and queuing automatically.
+    -   Helper methods available: `is_direct_message(packet)` for DM detection and `get_my_node_id()` for accessing the relay's node ID.
+    -   You can also call `connect_meshtastic()` directly when you need access to node data, device metrics, or other client information.
 
 -   **Database Utilities**:
     -   For storing plugin-specific data, use the data persistence methods provided by `BasePlugin`. If you need to access node information like long names or short names, you can use functions from `db_utils.py`.
@@ -283,12 +283,20 @@ def is_channel_enabled(self, channel, is_direct_message=False):
         return channel in self.channels
 ```
 
-When processing a message, determine if it's a DM using the BasePlugin helper method:
+When processing a message, you can determine if it's a DM using either approach:
 
 ```python
-# Determine if the message is a direct message
+# Option 1: Use the BasePlugin helper method (recommended for simplicity)
 is_direct_message = self.is_direct_message(packet)
 
+# Option 2: Check manually if you need more control
+from mmrelay.meshtastic_utils import connect_meshtastic
+meshtastic_client = connect_meshtastic()
+toId = packet.get("to")
+myId = meshtastic_client.myInfo.my_node_num if meshtastic_client and meshtastic_client.myInfo else None
+is_direct_message = (toId == myId) if myId else False
+
+# Then use the result with channel checking
 if not self.is_channel_enabled(channel, is_direct_message=is_direct_message):
     return False
 ```
@@ -488,12 +496,12 @@ def bot_command(command, event):
 4. **Respect Plugin Priorities**: Set plugin priorities appropriately by defining the `priority` attribute within your plugin class to control the order of message processing.
 5. **Handle Response Delays**: If your plugin sends automatic responses, use `await asyncio.sleep(self.get_response_delay())` to respect the globally configured response delay. With the message queue system, this is less critical but still recommended.
 6. **Manage Channel Responses**: Use `self.is_channel_enabled(channel, is_direct_message=is_direct_message)` to control where your plugin responds and ensure it handles DMs appropriately.
-7. **Use BasePlugin Matrix Methods**: Always use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically. Never call `connect_matrix()` directly, as this will reinitialize the client and cause unnecessary credential reloading.
+7. **Use BasePlugin Methods**: Use the `send_matrix_message()` method for Matrix messages and `send_message()` method for Meshtastic messages. These methods handle initialization, error checking, and queuing automatically.
 8. **Leverage Existing Functions**: Utilize functions from `matrix_utils.py`, `meshtastic_utils.py`, and `db_utils.py` to simplify your plugin code and maintain consistency.
 9. **Use Standardized Data Storage**: Store plugin data in the standardized locations:
    - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
    - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
-10. **Use BasePlugin Methods**: Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles queuing and rate limiting automatically.
+10. **Helper Methods Available**: Use `is_direct_message(packet)` and `get_my_node_id()` for common patterns, or call `connect_meshtastic()` directly when you need access to node data or device metrics.
 
 ## Example Configuration
 
