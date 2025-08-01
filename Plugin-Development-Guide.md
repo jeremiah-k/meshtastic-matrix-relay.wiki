@@ -204,6 +204,8 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
 
 -   **Meshtastic Utilities**:
     -   Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles all the connection management and queuing automatically.
+    -   Use the `is_direct_message(packet)` method to check if a message is a direct message to the relay.
+    -   Use the `get_my_node_id()` method to get the relay's node ID if needed for custom logic.
 
 -   **Database Utilities**:
     -   For storing plugin-specific data, use the data persistence methods provided by `BasePlugin`. If you need to access node information like long names or short names, you can use functions from `db_utils.py`.
@@ -281,17 +283,11 @@ def is_channel_enabled(self, channel, is_direct_message=False):
         return channel in self.channels
 ```
 
-When processing a message, determine if it's a DM and pass `is_direct_message`:
+When processing a message, determine if it's a DM using the BasePlugin helper method:
 
 ```python
 # Determine if the message is a direct message
-toId = packet.get("to")
-myId = meshtastic_client.myInfo.my_node_num  # Relay's own node number
-
-if toId == myId:
-    is_direct_message = True
-else:
-    is_direct_message = False
+is_direct_message = self.is_direct_message(packet)
 
 if not self.is_channel_enabled(channel, is_direct_message=is_direct_message):
     return False
@@ -409,7 +405,6 @@ You can create specific commands for handling messages from the Meshtastic netwo
 
 ```python
 import asyncio
-from mmrelay.meshtastic_utils import connect_meshtastic
 
 async def handle_meshtastic_message(self, packet, formatted_message, longname, meshnet_name):
     if "decoded" in packet and "text" in packet["decoded"]:
@@ -417,10 +412,7 @@ async def handle_meshtastic_message(self, packet, formatted_message, longname, m
         channel = packet.get("channel", 0)
 
         # Determine if the message is a direct message
-        meshtastic_client = connect_meshtastic()
-        toId = packet.get("to")
-        myId = meshtastic_client.myInfo.my_node_num
-        is_direct_message = (toId == myId)
+        is_direct_message = self.is_direct_message(packet)
 
         # Check if this plugin should respond on this channel/DM
         if not self.is_channel_enabled(channel, is_direct_message=is_direct_message):
