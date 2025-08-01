@@ -499,8 +499,8 @@ def bot_command(command, event):
 7. **Use BasePlugin Methods**: Use the `send_matrix_message()` method for Matrix messages and `send_message()` method for Meshtastic messages. These methods handle initialization, error checking, and queuing automatically.
 8. **Leverage Existing Functions**: Utilize functions from `matrix_utils.py`, `meshtastic_utils.py`, and `db_utils.py` to simplify your plugin code and maintain consistency.
 9. **Use Standardized Data Storage**: Store plugin data in the standardized locations:
-   - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
-   - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
+    - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
+    - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
 10. **Helper Methods Available**: Use `is_direct_message(packet)` and `get_my_node_id()` for common patterns, or call `connect_meshtastic()` directly when you need access to node data or device metrics.
 
 ## Example Configuration
