@@ -286,19 +286,19 @@ def is_channel_enabled(self, channel, is_direct_message=False):
 When processing a message, you can determine if it's a DM using either approach:
 
 ```python
-# Option 1: Use the BasePlugin helper method (recommended for simplicity)
-is_direct_message = self.is_direct_message(packet)
+    # Option 1: Use the BasePlugin helper method (recommended for simplicity)
+    is_direct_message = self.is_direct_message(packet)
 
-# Option 2: Check manually if you need more control
-from mmrelay.meshtastic_utils import connect_meshtastic
-meshtastic_client = connect_meshtastic()
-toId = packet.get("to")
-myId = meshtastic_client.myInfo.my_node_num if meshtastic_client and meshtastic_client.myInfo else None
-is_direct_message = (toId == myId) if myId else False
+    # Option 2: Check manually if you need more control
+    from mmrelay.meshtastic_utils import connect_meshtastic
+    meshtastic_client = connect_meshtastic()
+    toId = packet.get("to")
+    myId = meshtastic_client.myInfo.my_node_num if meshtastic_client and meshtastic_client.myInfo else None
+    is_direct_message = (toId == myId) if myId else False
 
-# Then use the result with channel checking
-if not self.is_channel_enabled(channel, is_direct_message=is_direct_message):
-    return False
+    # Then use the result with channel checking
+    if not self.is_channel_enabled(channel, is_direct_message=is_direct_message):
+        return False
 ```
 
 This ensures your plugin responds appropriately to DMs and channel messages based on your configuration.
