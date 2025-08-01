@@ -18,7 +18,6 @@ With the release of v1.0, there are some important changes to plugin development
 - **Absolute Imports**: The codebase now uses absolute imports. When developing plugins, you should use:
   ```python
   from mmrelay.plugins.base_plugin import BasePlugin
-  from mmrelay.meshtastic_utils import connect_meshtastic
   from mmrelay.matrix_utils import bot_command
   ```
 
@@ -32,34 +31,7 @@ With the release of v1.0, there are some important changes to plugin development
 
 - **Improved Error Handling**: Better error messages and logging for plugin loading issues, with specific guidance for resolving dependency problems.
 
-## Message Queue System (v1.1+)
 
-Starting with v1.1, MMRelay includes a message queue system that automatically handles rate limiting to prevent overwhelming the Meshtastic network. **The good news: your existing plugin code works exactly the same!**
-
-### What This Means for Plugin Developers
-
-**Your code doesn't need to change.** When you call:
-
-```python
-meshtastic_client.sendText(text="Hello from plugin!", channelIndex=0)
-```
-
-The message is automatically:
-- Queued in the correct order
-- Rate-limited (sent with appropriate delays)
-- Handled gracefully if there are connection issues
-
-### Response Delays
-
-The `plugin_response_delay` setting is still recommended for plugins that send automatic responses:
-
-```python
-# Still a good practice for automatic responses
-await asyncio.sleep(self.get_response_delay())
-meshtastic_client.sendText(text=response, channelIndex=channel)
-```
-
-This helps prevent multiple plugins from responding simultaneously and overwhelming the mesh network.
 
 ## Prerequisites
 
@@ -115,7 +87,6 @@ Every plugin must inherit from `BasePlugin` and set its unique `plugin_name`. He
 
 ```python
 from mmrelay.plugins.base_plugin import BasePlugin
-from mmrelay.meshtastic_utils import connect_meshtastic
 from mmrelay.matrix_utils import bot_command
 
 class Plugin(BasePlugin):
@@ -126,11 +97,10 @@ class Plugin(BasePlugin):
             message = packet["decoded"]["text"].strip()
 
             if message == "!hello":
-                meshtastic_client = connect_meshtastic()
-
-                # Respond with a greeting - automatically queued and rate-limited
-                meshtastic_client.sendText(text="Hello from Meshtastic!", channelIndex=0)
-                return True  # Indicate that we handled the message
+                # Send a response using the BasePlugin send_message method
+                success = self.send_message(text="Hello from Meshtastic!", channel=0)
+                if success:
+                    return True  # Indicate that we handled the message
         return False  # Indicate that we did not handle the message
 
     async def handle_room_message(self, room, event, full_message):
@@ -142,7 +112,7 @@ class Plugin(BasePlugin):
         return False  # Indicate that we did not handle the message
 ```
 
-This example avoids complexities of channel and DM handling. It uses the `bot_command` function from `matrix_utils.py` to check if the message is a command directed at the bot, and `connect_meshtastic` from `meshtastic_utils.py` to send a message to the mesh network.
+This example avoids complexities of channel and DM handling. It uses the `bot_command` function from `matrix_utils.py` to check if the message is a command directed at the bot, and the `send_message` method from `BasePlugin` to send a message to the mesh network.
 
 Notice how simple this is - just define `plugin_name` as a class variable and implement the two required methods. The `BasePlugin` handles all the initialization automatically.
 
@@ -233,13 +203,7 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
     > ⚠️ **Important Note**: Never call `connect_matrix()` directly in your plugins. Always use the `send_matrix_message()` method provided by `BasePlugin`. This method handles client initialization, error checking, and prevents unnecessary credential reloading.
 
 -   **Meshtastic Utilities**:
-    -   `connect_meshtastic()`: A function from `meshtastic_utils.py` that returns the Meshtastic client interface. Useful for sending messages or accessing node information.
-
-    ```python
-    from mmrelay.meshtastic_utils import connect_meshtastic
-
-    meshtastic_client = connect_meshtastic()
-    ```
+    -   Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles all the connection management and queuing automatically.
 
 -   **Database Utilities**:
     -   For storing plugin-specific data, use the data persistence methods provided by `BasePlugin`. If you need to access node information like long names or short names, you can use functions from `db_utils.py`.
@@ -452,9 +416,8 @@ async def handle_meshtastic_message(self, packet, formatted_message, longname, m
         message = packet["decoded"]["text"].strip()
         channel = packet.get("channel", 0)
 
-        meshtastic_client = connect_meshtastic()
-
         # Determine if the message is a direct message
+        meshtastic_client = connect_meshtastic()
         toId = packet.get("to")
         myId = meshtastic_client.myInfo.my_node_num
         is_direct_message = (toId == myId)
@@ -472,10 +435,10 @@ async def handle_meshtastic_message(self, packet, formatted_message, longname, m
 
             if is_direct_message:
                 # Send DM response
-                meshtastic_client.sendText(text=response, destinationId=fromId)
+                self.send_message(text=response, destination_id=fromId)
             else:
                 # Send channel response
-                meshtastic_client.sendText(text=response, channelIndex=channel)
+                self.send_message(text=response, channel=channel)
 
             return True  # We handled this message
 
@@ -538,7 +501,7 @@ def bot_command(command, event):
 9. **Use Standardized Data Storage**: Store plugin data in the standardized locations:
    - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
    - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
-10. **Trust the Message Queue**: Don't implement your own rate limiting - the system handles this automatically. Simply call `sendText()` and let the system manage delivery timing.
+10. **Use BasePlugin Methods**: Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles queuing and rate limiting automatically.
 
 ## Example Configuration
 
