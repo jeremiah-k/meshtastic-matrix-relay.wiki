@@ -31,7 +31,50 @@ With the release of v1.0, there are some important changes to plugin development
 
 - **Improved Error Handling**: Better error messages and logging for plugin loading issues, with specific guidance for resolving dependency problems.
 
+## Plugin Installation Methods
 
+There are two ways to install plugins in MMRelay, each with different setup requirements:
+
+### Community Plugins (Recommended)
+- **What they are**: Plugins hosted in Git repositories (GitHub, GitLab, etc.)
+- **Installation**: Automatic - MMRelay clones the repository for you
+- **Directory structure**: System creates `~/.mmrelay/plugins/community/<repo_name>/`
+- **Configuration**: Use `community-plugins` section in config.yaml
+- **Best for**: Sharing plugins, version control, automatic updates
+
+**Example configuration:**
+```yaml
+community-plugins:
+  my_plugin:
+    active: true
+    repository: https://github.com/username/my-plugin.git
+    branch: main  # or tag: v1.0.0
+```
+
+### Custom Plugins (Manual Installation)
+- **What they are**: Plugins you install manually on your system
+- **Installation**: Manual - you create the directory structure yourself
+- **Directory structure**: You must create `~/.mmrelay/plugins/custom/<plugin_name>/`
+- **Configuration**: Use `custom-plugins` section in config.yaml
+- **Best for**: Private plugins, local development, one-off customizations
+
+**Example setup:**
+```bash
+# Create the plugin directory (must match config name)
+mkdir -p ~/.mmrelay/plugins/custom/my_plugin
+
+# Copy your plugin file into the directory
+cp my_plugin.py ~/.mmrelay/plugins/custom/my_plugin/
+```
+
+**Example configuration:**
+```yaml
+custom-plugins:
+  my_plugin:  # Must match directory name exactly
+    active: true
+```
+
+**Important**: For custom plugins, the config key (`my_plugin`) must match both the directory name and the `plugin_name` attribute in your plugin class.
 
 ## Prerequisites
 
