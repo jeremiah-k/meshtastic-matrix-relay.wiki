@@ -398,9 +398,11 @@ from mmrelay.plugins.base_plugin import BasePlugin
 class Plugin(BasePlugin):
     plugin_name = "my_plugin"
 
-    def __init__(self):
-        super().__init__()
+    # No need to override __init__() unless you need custom initialization
+    # BasePlugin handles initialization automatically
 
+    def setup_data_directories(self):
+        """Example method showing how to set up data directories when needed."""
         # Get the plugin's data directory
         self.data_dir = self.get_plugin_data_dir()
 
