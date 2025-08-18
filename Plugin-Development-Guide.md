@@ -548,36 +548,6 @@ def bot_command(command, event):
     - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
 10. **Helper Methods Available**: Use `is_direct_message(packet)` and `get_my_node_id()` for common patterns, or call `connect_meshtastic()` directly when you need access to node data or device metrics.
 
-## Example Configuration
-
-Here's a complete example of a community plugin configuration with all available options:
-
-```yaml
-community-plugins:
-  gpxtracker:
-    active: true
-    repository: https://github.com/jeremiah-k/MMR-GPXTRacker.git
-    tag: v1.0.0  # Use tag for specific versions
-    # OR use branch for development:
-    # branch: main
-
-    # Plugin-specific configuration options:
-    gpx_directory: "~/my_gpx_files"  # Custom directory for GPX files
-    allowed_device_ids:
-      - "*"  # Allow all devices
-    priority: 50  # Lower numbers run first (default: 100)
-```
-
-For core plugins, the configuration is simpler:
-
-```yaml
-plugins:
-  ping:
-    active: true
-    channels: [0, 1, 2]  # Specific channels, or omit for all mapped channels
-    priority: 10
-```
-
 ## Next Steps
 
 Now that you know the basics, consider adding more complex features to your plugin. You could interact with external APIs, respond to specific commands, or handle more detailed data from the Meshtastic network. Check out existing plugins like `nodes_plugin.py` or `weather_plugin.py` for more ideas and examples.
