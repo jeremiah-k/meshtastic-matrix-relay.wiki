@@ -111,7 +111,7 @@ The `BasePlugin` is designed to provide a consistent interface for all plugins. 
 - **Logging**: Each plugin has its own logger (`self.logger`) to help with tracking actions and debugging.
 - **Data Storage**: Methods like `store_node_data()`, `get_node_data()`, and `delete_node_data()` let plugins persistently store data specific to nodes.
 - **Message Handling**: Plugins can react to incoming messages from Meshtastic or Matrix by implementing specific methods.
-- **Configuration Options**: Plugins can access configuration options like `channels` from the `config.yaml` file. Note that the `plugin_response_delay` is now configured globally under the `meshtastic` section.
+- **Configuration Options**: Plugins can access configuration options like `channels` from the `config.yaml` file. Note that the `message_delay` is now configured globally under the `meshtastic` section.
 
 Each plugin must implement two key methods:
 
@@ -498,13 +498,13 @@ async def handle_meshtastic_message(self, packet, formatted_message, longname, m
     return False  # We didn't handle this message
 ```
 
-**Note on Response Delay**: If your plugin automatically responds to mesh commands, respect the `plugin_response_delay` configuration option. It's set globally under `meshtastic` in `config.yaml`. Retrieve it using `self.get_response_delay()` and apply it before sending your response, as shown above. This helps manage network traffic and prevents overwhelming the mesh network.
+**Note on Response Delay**: If your plugin automatically responds to mesh commands, respect the `message_delay` configuration option. It's set globally under `meshtastic` in `config.yaml`. Retrieve it using `self.get_response_delay()` and apply it before sending your response, as shown above. This helps manage network traffic and prevents overwhelming the mesh network.
 
 **Example `config.yaml` Setting:**
 
 ```yaml
 meshtastic:
-  plugin_response_delay: 5 # Delay in seconds before plugin responses; defaults to 3
+  message_delay: 5 # Delay in seconds before plugin responses; defaults to 2.5
 ```
 
 ## Appendix: `bot_command()` Implementation
@@ -528,15 +528,25 @@ def bot_command(command, event):
     # Remove HTML tags and extract the text content
     text_content = re.sub(r"<[^>]+>", "", formatted_body).strip()
 
+    # Check for simple !command format first
+    if full_message.startswith(f"!{command}") or text_content.startswith(f"!{command}"):
+        return True
+
     # Check if the message starts with bot_user_id or bot_user_name
     if full_message.startswith(bot_user_id) or text_content.startswith(bot_user_id):
         # Construct a regex pattern to match variations of bot mention and command
-        pattern = rf"^(?:{re.escape(bot_user_id)}|{re.escape(bot_user_name)}|[#@].+?)[,:;]?\s*!{command}$"
-        return bool(re.match(pattern, full_message)) or bool(re.match(pattern, text_content))
-    elif full_message.startswith(bot_user_name) or text_content.startswith(bot_user_name):
+        pattern = rf"^(?:{re.escape(bot_user_id)}|{re.escape(bot_user_name)}|[#@].+?)[,:;]?\s*!{command}"
+        return bool(re.match(pattern, full_message)) or bool(
+            re.match(pattern, text_content)
+        )
+    elif full_message.startswith(bot_user_name) or text_content.startswith(
+        bot_user_name
+    ):
         # Construct a regex pattern to match variations of bot mention and command
-        pattern = rf"^(?:{re.escape(bot_user_id)}|{re.escape(bot_user_name)}|[#@].+?)[,:;]?\s*!{command}$"
-        return bool(re.match(pattern, full_message)) or bool(re.match(pattern, text_content))
+        pattern = rf"^(?:{re.escape(bot_user_id)}|{re.escape(bot_user_name)}|[#@].+?)[,:;]?\s*!{command}"
+        return bool(re.match(pattern, full_message)) or bool(
+            re.match(pattern, text_content)
+        )
     else:
         return False
 ```
@@ -560,6 +570,6 @@ def bot_command(command, event):
 
 Now that you know the basics, consider adding more complex features to your plugin. You could interact with external APIs, respond to specific commands, or handle more detailed data from the Meshtastic network. Check out existing plugins like `nodes_plugin.py` or `weather_plugin.py` for more ideas and examples.
 
-If you have questions or run into issues, feel free to ask in the project's Matrix room [#mmrelay:meshnet.club](https://matrix.to/#/#mmrelay:meshnet.club).
+If you have questions or run into issues, feel free to ask in the project's Matrix room [#mmrelay:matrix.org](https://matrix.to/#/#mmrelay:matrix.org).
 
 Happy coding!
