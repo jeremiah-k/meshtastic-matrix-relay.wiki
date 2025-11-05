@@ -1,3 +1,5 @@
+# Plugin Development Guide
+
 Welcome to the M<>M Relay Plugin Development Guide! This document will get you started with writing plugins for the relay system. Whether you want to add weather reports, track telemetry data, or create custom commands, this guide will show you how to extend the relay's functionality with your own plugins.
 
 We'll cover everything from setting up your development environment to creating and deploying your first plugin. The examples are practical and ready to use, so you can start building right away.
@@ -16,6 +18,7 @@ With the release of v1.0, there are some important changes to plugin development
   - File data: Use `self.get_plugin_data_dir()` to get `~/.mmrelay/data/plugins/<plugin_name>/`
 
 - **Absolute Imports**: The codebase now uses absolute imports. When developing plugins, you should use:
+
   ```python
   from mmrelay.plugins.base_plugin import BasePlugin
   from mmrelay.matrix_utils import bot_command
@@ -36,6 +39,7 @@ With the release of v1.0, there are some important changes to plugin development
 There are two ways to install plugins in MMRelay, each with different setup requirements:
 
 ### Community Plugins (Recommended)
+
 - **What they are**: Plugins hosted in Git repositories (GitHub, GitLab, etc.)
 - **Installation**: Automatic - MMRelay clones the repository for you
 - **Directory structure**: System creates `~/.mmrelay/plugins/community/<repo_name>/`
@@ -43,15 +47,17 @@ There are two ways to install plugins in MMRelay, each with different setup requ
 - **Best for**: Sharing plugins, version control, automatic updates
 
 **Example configuration:**
+
 ```yaml
 community-plugins:
   my_plugin:
     active: true
     repository: https://github.com/username/my-plugin.git
-    branch: main  # or tag: v1.0.0
+    branch: main # or tag: v1.0.0
 ```
 
 ### Custom Plugins (Manual Installation)
+
 - **What they are**: Plugins you install manually on your system
 - **Installation**: Manual - you create the directory structure yourself
 - **Directory structure**: You must create `~/.mmrelay/plugins/custom/<plugin_name>/`
@@ -59,6 +65,7 @@ community-plugins:
 - **Best for**: Private plugins, local development, one-off customizations
 
 **Example setup:**
+
 ```bash
 # Create the plugin directory (must match config name)
 mkdir -p ~/.mmrelay/plugins/custom/my_plugin
@@ -68,9 +75,10 @@ cp my_plugin.py ~/.mmrelay/plugins/custom/my_plugin/
 ```
 
 **Example configuration:**
+
 ```yaml
 custom-plugins:
-  my_plugin:  # Must match directory name exactly
+  my_plugin: # Must match directory name exactly
     active: true
 ```
 
@@ -100,15 +108,15 @@ All plugins inherit from a shared base class called `BasePlugin`, which provides
 
 The `BasePlugin` is designed to provide a consistent interface for all plugins. Here's a quick look at some of its important features:
 
--   **Logging**: Each plugin has its own logger (`self.logger`) to help with tracking actions and debugging.
--   **Data Storage**: Methods like `store_node_data()`, `get_node_data()`, and `delete_node_data()` let plugins persistently store data specific to nodes.
--   **Message Handling**: Plugins can react to incoming messages from Meshtastic or Matrix by implementing specific methods.
--   **Configuration Options**: Plugins can access configuration options like `channels` from the `config.yaml` file. Note that the `plugin_response_delay` is now configured globally under the `meshtastic` section.
+- **Logging**: Each plugin has its own logger (`self.logger`) to help with tracking actions and debugging.
+- **Data Storage**: Methods like `store_node_data()`, `get_node_data()`, and `delete_node_data()` let plugins persistently store data specific to nodes.
+- **Message Handling**: Plugins can react to incoming messages from Meshtastic or Matrix by implementing specific methods.
+- **Configuration Options**: Plugins can access configuration options like `channels` from the `config.yaml` file. Note that the `plugin_response_delay` is now configured globally under the `meshtastic` section.
 
 Each plugin must implement two key methods:
 
--   `handle_meshtastic_message(packet, formatted_message, longname, meshnet_name)`
--   `handle_room_message(room, event, full_message)`
+- `handle_meshtastic_message(packet, formatted_message, longname, meshnet_name)`
+- `handle_room_message(room, event, full_message)`
 
 These functions define how your plugin will handle incoming messages from Meshtastic nodes and Matrix rooms, respectively.
 
@@ -170,7 +178,7 @@ community-plugins:
   simple_responder:
     active: true
     repository: https://github.com/YourUsername/SimpleResponder.git
-    branch: main  # Use branch: for branches
+    branch: main # Use branch: for branches
     # OR
     # tag: v1.0.0  # Use tag: for specific version tags
 ```
@@ -179,13 +187,14 @@ community-plugins:
 
 If your plugin requires additional Python packages, you can include a `requirements.txt` file in your repository. The plugin loader will automatically detect and install these dependencies when the plugin is loaded.
 
-```
+```text
 # Example requirements.txt
 gpxpy==1.5.0
 requests==2.28.1
 ```
 
 The plugin system will automatically detect whether mmrelay is installed with pip or pipx and use the appropriate method to install dependencies:
+
 - For pip installations: `pip install -r requirements.txt`
 - For pipx installations: `pipx inject mmrelay <package>` for each package
 
@@ -226,42 +235,41 @@ Activate this plugin in your `config.yaml` just like you did with the `simple_re
 
 Besides the methods in `BasePlugin`, there are several functions in the relay's codebase you can use to avoid reinventing the wheel:
 
--   **Matrix Utilities**:
-    -   `bot_command(command, event)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot.
-    -   `send_matrix_message()`: Use this method from `BasePlugin` to send Matrix messages. It handles client initialization and error checking automatically.
+- **Matrix Utilities**:
+  - `bot_command(command, event)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot.
+  - `send_matrix_message()`: Use this method from `BasePlugin` to send Matrix messages. It handles client initialization and error checking automatically.
 
-     **Example Usage**:
+  **Example Usage**:
 
-    ```python
-    from mmrelay.matrix_utils import bot_command
+  ```python
+  from mmrelay.matrix_utils import bot_command
 
-    async def handle_room_message(self, room, event, full_message):
-        if bot_command("status", event):
-            # Handle the 'status' command using the BasePlugin method
-            await self.send_matrix_message(room.room_id, "System is running smoothly.")
-            return True  # Indicate that we handled the message
-        return False
-    ```
+  async def handle_room_message(self, room, event, full_message):
+      if bot_command("status", event):
+          # Handle the 'status' command using the BasePlugin method
+          await self.send_matrix_message(room.room_id, "System is running smoothly.")
+          return True  # Indicate that we handled the message
+      return False
+  ```
 
-    > 💡 **Tip**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
+  > 💡 **Tip**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
 
--   **Meshtastic Utilities**:
-    -   Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles connection management and queuing automatically.
-    -   Helper methods available: `is_direct_message(packet)` for DM detection and `get_my_node_id()` for accessing the relay's node ID.
-    -   You can also call `connect_meshtastic()` directly when you need access to node data, device metrics, or other client information.
+- **Meshtastic Utilities**:
+  - Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles connection management and queuing automatically.
+  - Helper methods available: `is_direct_message(packet)` for DM detection and `get_my_node_id()` for accessing the relay's node ID.
+  - You can also call `connect_meshtastic()` directly when you need access to node data, device metrics, or other client information.
 
--   **Database Utilities**:
-    -   For storing plugin-specific data, use the data persistence methods provided by `BasePlugin`. If you need to access node information like long names or short names, you can use functions from `db_utils.py`.
+- **Database Utilities**:
+  - For storing plugin-specific data, use the data persistence methods provided by `BasePlugin`. If you need to access node information like long names or short names, you can use functions from `db_utils.py`.
+    - `get_longname(meshtastic_id)`: Retrieve the longname for a given Meshtastic ID.
+    - `get_shortname(meshtastic_id)`: Retrieve the shortname for a given Meshtastic ID.
 
-        -   `get_longname(meshtastic_id)`: Retrieve the longname for a given Meshtastic ID.
-        -   `get_shortname(meshtastic_id)`: Retrieve the shortname for a given Meshtastic ID.
+  ```python
+  from mmrelay.db_utils import get_longname, get_shortname
 
-    ```python
-    from mmrelay.db_utils import get_longname, get_shortname
-
-    longname = get_longname(sender_id)
-    shortname = get_shortname(sender_id)
-    ```
+  longname = get_longname(sender_id)
+  shortname = get_shortname(sender_id)
+  ```
 
 ## Advanced Topics
 
@@ -279,7 +287,7 @@ To make your plugin respond **only** to DMs and ignore all channel messages, set
 plugins:
   my_plugin:
     active: true
-    channels: []  # Empty list: plugin only responds to DMs
+    channels: [] # Empty list: plugin only responds to DMs
 ```
 
 In your plugin, check whether to respond based on the channel and whether it's a DM using `is_channel_enabled`:
@@ -311,7 +319,7 @@ To make your plugin respond only to specific channels, list them in the `channel
 plugins:
   my_plugin:
     active: true
-    channels: [0, 1, 3, 4]  # List of Meshtastic channels to respond to
+    channels: [0, 1, 3, 4] # List of Meshtastic channels to respond to
 ```
 
 #### Handling Direct Messages (DMs)
@@ -496,7 +504,7 @@ async def handle_meshtastic_message(self, packet, formatted_message, longname, m
 
 ```yaml
 meshtastic:
-  plugin_response_delay: 5  # Delay in seconds before plugin responses; defaults to 3
+  plugin_response_delay: 5 # Delay in seconds before plugin responses; defaults to 3
 ```
 
 ## Appendix: `bot_command()` Implementation
@@ -544,8 +552,8 @@ def bot_command(command, event):
 7. **Use BasePlugin Methods**: Use the `send_matrix_message()` method for Matrix messages and `send_message()` method for Meshtastic messages. These methods handle initialization, error checking, and queuing automatically.
 8. **Leverage Existing Functions**: Utilize functions from `matrix_utils.py`, `meshtastic_utils.py`, and `db_utils.py` to simplify your plugin code and maintain consistency.
 9. **Use Standardized Data Storage**: Store plugin data in the standardized locations:
-    - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
-    - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
+   - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
+   - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
 10. **Helper Methods Available**: Use `is_direct_message(packet)` and `get_my_node_id()` for common patterns, or call `connect_meshtastic()` directly when you need access to node data or device metrics.
 
 ## Next Steps

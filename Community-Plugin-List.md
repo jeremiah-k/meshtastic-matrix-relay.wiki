@@ -1,3 +1,5 @@
+# Community Plugin List
+
 ## Available Plugins
 
 - **[GPX Tracker Plugin](https://github.com/fernandodpr/MMR-GPXTRacker)**  

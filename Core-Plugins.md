@@ -1,18 +1,20 @@
+# Core Plugins
+
 M<>M Relay includes several built-in plugins that extend its functionality. These plugins can be enabled in your configuration file.
 
 ## Available Core Plugins
 
-| Plugin      | Command         | Matrix Support | Radio Support | Description                                                        |
-| ----------  | --------------- | -------------- | ------------- | ------------------------------------------------------------------ |
-| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay                                  |
-| `health`    | `!health`       | yes            | no            | Show mesh health like avg battery, SNR, Air Util                   |
-| `weather`   | `!weather`      | no             | yes           | Show weather forecast for a radio node using GPS location          |
-| `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                  |
-| `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                |
-| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                      |
-| `mesh_relay`|                 | yes            | yes           | Relays radio packets between a Mesh and a Matrix room              |
-| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes. Supports `zoom` and `size` to customize   |
-| `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                 |
+| Plugin       | Command         | Matrix Support | Radio Support | Description                                                      |
+| ------------ | --------------- | -------------- | ------------- | ---------------------------------------------------------------- |
+| `ping`       | `!ping`         | yes            | yes           | Check connectivity with the relay                                |
+| `health`     | `!health`       | yes            | no            | Show mesh health like avg battery, SNR, Air Util                 |
+| `weather`    | `!weather`      | no             | yes           | Show weather forecast for a radio node using GPS location        |
+| `telemetry`  | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                |
+| `telemetry`  | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours              |
+| `telemetry`  | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                    |
+| `mesh_relay` |                 | yes            | yes           | Relays radio packets between a Mesh and a Matrix room            |
+| `map`        | `!map`          | yes            | no            | Map of mesh radio nodes. Supports `zoom` and `size` to customize |
+| `nodes`      | `!nodes`        | yes            | no            | List all nodes in the mesh network                               |
 
 _Note: The `mesh_relay` plugin is experimental and needs more work before it's fully operational._
 
@@ -40,7 +42,7 @@ plugins:
 
 When plugins are activated, they appear in the startup logs:
 
-```
+```text
 INFO: Plugins loaded: map, ping, weather
 ```
 
@@ -50,7 +52,7 @@ Call a plugin by sending its command to the M<>M Relay bot in your Matrix room.
 
 For example, to use the map plugin, send:
 
-```
+```text
 !map
 ```
 

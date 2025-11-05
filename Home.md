@@ -77,10 +77,10 @@ Example message format with custom fields:
 
 ```json
 {
-"msgtype": "m.text",
-"body": "[Alice/VeryCoolMeshnet]: Hello from my very cool meshnet!",
-"meshtastic_longname": "Alice",
-"meshtastic_meshnet": "VeryCoolMeshnet"
+  "msgtype": "m.text",
+  "body": "[Alice/VeryCoolMeshnet]: Hello from my very cool meshnet!",
+  "meshtastic_longname": "Alice",
+  "meshtastic_meshnet": "VeryCoolMeshnet"
 }
 ```
 
