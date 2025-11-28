@@ -155,7 +155,7 @@ class Plugin(BasePlugin):
         return False  # Indicate that we did not handle the message
 
     async def handle_room_message(self, room, event, full_message):
-        if bot_command("hello", event):
+        if bot_command("hello", event, require_mention=self.get_require_bot_mention()):
             # Use the send_matrix_message method from BasePlugin
             # This method handles client initialization and error checking automatically
             await self.send_matrix_message(room.room_id, "Hello from Matrix!")
@@ -236,7 +236,7 @@ Activate this plugin in your `config.yaml` just like you did with the `simple_re
 Besides the methods in `BasePlugin`, there are several functions in the relay's codebase you can use to avoid reinventing the wheel:
 
 - **Matrix Utilities**:
-  - `bot_command(command, event)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot.
+  - `bot_command(command, event, require_mention=False)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot. Set `require_mention=True` when your plugin (or global settings) requires explicit bot mentions.
   - `send_matrix_message()`: Use this method from `BasePlugin` to send Matrix messages. It handles client initialization and error checking automatically.
 
   **Example Usage**:
@@ -245,7 +245,7 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
   from mmrelay.matrix_utils import bot_command
 
   async def handle_room_message(self, room, event, full_message):
-      if bot_command("status", event):
+      if bot_command("status", event, require_mention=self.get_require_bot_mention()):
           # Handle the 'status' command using the BasePlugin method
           await self.send_matrix_message(room.room_id, "System is running smoothly.")
           return True  # Indicate that we handled the message
@@ -509,47 +509,40 @@ meshtastic:
 
 ## Appendix: `bot_command()` Implementation
 
-The `bot_command` function is a helper utility located in `matrix_utils.py`. It's designed to figure out if an incoming Matrix message is a command directed at your bot. The reason the regex is so complicated is because it handles the various different ways Matrix clients format messages and mentions.
-
-**Note: You don't need to modify this function.** It's already included in the `matrix_utils.py` file. You can simply import and use it in your plugins as shown in the examples.
-
-For reference, here's the implementation of `bot_command()`:
+The `bot_command` helper (in `matrix_utils.py`) determines whether an incoming Matrix message is a command for this bot. It accepts a `require_mention` flag:
 
 ```python
-def bot_command(command, event):
-    """
-    Checks if the given command is directed at the bot,
-    accounting for variations in different Matrix clients.
-    """
-    full_message = event.body.strip()
+def bot_command(command: str, event, require_mention: bool = False) -> bool:
+    full_message = (getattr(event, "body", "") or "").strip()
     content = event.source.get("content", {})
     formatted_body = content.get("formatted_body", "")
 
     # Remove HTML tags and extract the text content
     text_content = re.sub(r"<[^>]+>", "", formatted_body).strip()
 
-    # Check for simple !command format first
-    if full_message.startswith(f"!{command}") or text_content.startswith(f"!{command}"):
+    bodies = [full_message, text_content]
+
+    if not require_mention and any(
+        body.startswith(f"!{command}") for body in bodies if body
+    ):
         return True
 
-    # Check if the message starts with bot_user_id or bot_user_name
-    if full_message.startswith(bot_user_id) or text_content.startswith(bot_user_id):
-        # Construct a regex pattern to match variations of bot mention and command
-        pattern = rf"^(?:{re.escape(bot_user_id)}|{re.escape(bot_user_name)}|[#@].+?)[,:;]?\s*!{command}"
-        return bool(re.match(pattern, full_message)) or bool(
-            re.match(pattern, text_content)
-        )
-    elif full_message.startswith(bot_user_name) or text_content.startswith(
-        bot_user_name
-    ):
-        # Construct a regex pattern to match variations of bot mention and command
-        pattern = rf"^(?:{re.escape(bot_user_id)}|{re.escape(bot_user_name)}|[#@].+?)[,:;]?\s*!{command}"
-        return bool(re.match(pattern, full_message)) or bool(
-            re.match(pattern, text_content)
-        )
-    else:
+    mention_parts = []
+    if bot_user_id:
+        mention_parts.append(re.escape(bot_user_id))
+    if bot_user_name:
+        mention_parts.append(re.escape(bot_user_name))
+
+    if not mention_parts:
         return False
+
+    pattern = rf"^(?:{'|'.join(mention_parts)})[,:;]?\s*!{re.escape(command)}"
+
+    return any(re.match(pattern, body) for body in bodies if body)
 ```
+
+- With `require_mention=False` (default), `!command` is enough.
+- With `require_mention=True` (or when a mention is present), only explicit mentions of **this** bot (MXID/display name) count—mentions of other users or bots will not trigger.
 
 ## Best Practices
 
