@@ -46,15 +46,67 @@ When plugins are activated, they appear in the startup logs:
 INFO: Plugins loaded: map, ping, weather
 ```
 
+## Bot Command Requirements
+
+Core plugins require explicit @ mentions of the bot by default to prevent conflicts in busy Matrix rooms. This behavior can be configured globally or per-plugin.
+
+### Default Behavior
+
+- **Core plugins**: Require @ mentions (e.g., `@bot:matrix.org !map`)
+- **Custom plugins**: Do not require mentions by default
+
+### Configuration Options
+
+#### Global Configuration
+
+Set `require_bot_mention` in the plugins section to control all core plugins:
+
+```yaml
+plugins:
+  require_bot_mention: true # Default: true for core plugins
+  ping:
+    active: true
+  map:
+    active: true
+```
+
+#### Per-Plugin Overrides
+
+Override the global setting for individual plugins:
+
+```yaml
+plugins:
+  require_bot_mention: true
+  ping:
+    active: true
+    require_bot_mention: false # Override: allow bare commands
+  map:
+    active: true # Uses global setting (true)
+```
+
+### Examples
+
+With `require_bot_mention: true` (default):
+
+- ✅ `@bot:matrix.org !map` - Works
+- ❌ `!map` - Ignored
+
+With `require_bot_mention: false`:
+
+- ✅ `@bot:matrix.org !map` - Works
+- ✅ `!map` - Works
+
 ## Using Plugin Commands
 
-Call a plugin by sending its command to the M<>M Relay bot in your Matrix room.
+Call a plugin by sending its command to the M<>M Relay bot in your Matrix room. Core plugins require @ mentions by default.
 
 For example, to use the map plugin, send:
 
 ```text
-!map
+@bot:matrix.org !map
 ```
+
+Or configure `require_bot_mention: false` to allow bare commands like `!map`.
 
 ## Map Plugin
 

@@ -236,10 +236,10 @@ Activate this plugin in your `config.yaml` just like you did with the `simple_re
 Besides the methods in `BasePlugin`, there are several functions in the relay's codebase you can use to avoid reinventing the wheel:
 
 - **Matrix Utilities**:
-  - `bot_command(command, event, require_mention=False)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot. Set `require_mention=True` when your plugin (or global settings) requires explicit bot mentions.
+  - `bot_command(command, event, require_mention=False)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot. Core plugins use `require_mention=True` by default - use `self.get_require_bot_mention()` to respect configuration.
   - `send_matrix_message()`: Use this method from `BasePlugin` to send Matrix messages. It handles client initialization and error checking automatically.
 
-  **Example Usage**:
+    **Example Usage**:
 
   ```python
   from mmrelay.matrix_utils import bot_command
@@ -251,6 +251,8 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
           return True  # Indicate that we handled the message
       return False
   ```
+
+  > **Note**: Core plugins use `require_mention=True` by default. Use `self.get_require_bot_mention()` to respect the configured behavior.
 
   > 💡 **Tip**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
 
@@ -541,8 +543,23 @@ def bot_command(command: str, event, require_mention: bool = False) -> bool:
     return any(re.match(pattern, body) for body in bodies if body)
 ```
 
-- With `require_mention=False` (default), `!command` is enough.
-- With `require_mention=True` (or when a mention is present), only explicit mentions of **this** bot (MXID/display name) count—mentions of other users or bots will not trigger.
+### Default Behavior
+
+- **Core plugins**: `require_mention=True` by default (configurable via `require_bot_mention` setting)
+- **Custom plugins**: `require_mention=False` by default
+
+Use `self.get_require_bot_mention()` in your plugin to respect the configured behavior:
+
+```python
+async def handle_room_message(self, room, event, full_message):
+    if bot_command("status", event, require_mention=self.get_require_bot_mention()):
+        # Handle the command
+        return True
+    return False
+```
+
+- With `require_mention=False`, `!command` is enough.
+- With `require_mention=True` (default for core plugins), only explicit mentions of **this** bot (MXID/display name) count—mentions of other users or bots will not trigger.
 
 ## Best Practices
 
