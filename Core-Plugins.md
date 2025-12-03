@@ -4,21 +4,18 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 
 ## Available Core Plugins
 
-| Plugin       | Command         | Matrix Support | Radio Support | Description                                                               |
-| ------------ | --------------- | -------------- | ------------- | ------------------------------------------------------------------------- |
-| `ping`       | `!ping`         | yes            | yes           | Check connectivity with the relay                                         |
-| `health`     | `!health`       | yes            | no            | Show mesh health with clearer status messages                             |
-| `weather`    | `!weather`      | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
-| `weather`    | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
-| `weather`    | `!weekly`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
-| `telemetry`  | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                         |
-| `telemetry`  | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                       |
-| `telemetry`  | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                             |
-| `mesh_relay` |                 | yes            | yes           | Relays radio packets between a Mesh and a Matrix room                     |
-| `map`        | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering        |
-| `nodes`      | `!nodes`        | yes            | no            | List all nodes in the mesh network                                        |
-
-_Note: The `mesh_relay` plugin is experimental and needs more work before it's fully operational._
+| Plugin      | Command         | Matrix Support | Radio Support | Description                                                               |
+| ----------- | --------------- | -------------- | ------------- | ------------------------------------------------------------------------- |
+| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay                                         |
+| `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                             |
+| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
+| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
+| `weather`   | `!weekly`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
+| `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                         |
+| `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                       |
+| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                             |
+| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering        |
+| `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                        |
 
 ## Plugin Locations
 
