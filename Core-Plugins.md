@@ -8,9 +8,9 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 | ----------- | --------------- | -------------- | ------------- | ------------------------------------------------------------------------- |
 | `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay                                         |
 | `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                             |
-| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
-| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
-| `weather`   | `!weekly`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
+| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
+| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
+| `weather`   | `!daily`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
 | `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                         |
 | `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                       |
 | `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                             |
@@ -133,7 +133,7 @@ The Weather plugin provides weather forecasts for mesh radio nodes using their G
 
 - **`!weather`** - Shows current weather conditions with humidity, wind, and precipitation data
 - **`!hourly`** - Shows compact hourly forecast (+3h, +6h, +12h from current time)
-- **`!weekly`** - Shows 7-day daily weather summary with high/low temperatures
+- **`!daily`** - Shows 7-day daily weather summary with high/low temperatures
 
 ### Location Options
 
