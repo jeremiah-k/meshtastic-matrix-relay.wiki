@@ -8,9 +8,9 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 | ----------- | --------------- | -------------- | ------------- | ------------------------------------------------------------------------- |
 | `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay                                         |
 | `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                             |
-| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
-| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
-| `weather`   | `!daily`       | no             | yes           | Weather forecasts with current/hourly/weekly modes and location overrides |
+| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides  |
+| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides  |
+| `weather`   | `!daily`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides  |
 | `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                         |
 | `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                       |
 | `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                             |
