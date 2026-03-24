@@ -8,6 +8,9 @@
 - **[DM Receiver Basic Plugin](https://github.com/jeremiah-k/mmr-dm-rcv-basic)**  
   A simple plugin that captures direct messages sent to the relay node and forwards them to a configured Matrix room.
 
+- **[Avalanche Bot Plugin](https://gitlab.com/heigre/avalanche-bot)**  
+  Plugin that provides Norwegian avalanche forecasts from Varsom. It listens for user queries and returns up-to-date avalanche danger levels and descriptions for specified regions.
+
 ## Contributing
 
 If you're interested in contributing, check out the [Plugin Development Guide](Plugin-Development-Guide). We'd be happy to list your plugin here!
