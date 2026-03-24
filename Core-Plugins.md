@@ -153,6 +153,6 @@ All commands support optional `location=` parameter:
 
 ## Creating Your Own Plugins
 
-We encourage users to contribute their own plugins. See the [Plugin Development Guide](Plugin-Development-Guide.md) for details.
+We encourage users to contribute their own plugins. See the [Plugin Development Guide](Plugin-Development-Guide) for details.
 
-For a list of available community plugins, see the [Community Plugin List](Community-Plugin-List.md).
+For a list of available community plugins, see the [Community Plugin List](Community-Plugin-List).
