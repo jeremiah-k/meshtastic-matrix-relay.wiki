@@ -4,18 +4,18 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 
 ## Available Core Plugins
 
-| Plugin      | Command         | Matrix Support | Radio Support | Description                                                               |
-| ----------- | --------------- | -------------- | ------------- | ------------------------------------------------------------------------- |
-| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay                                         |
-| `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                             |
-| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides  |
-| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides  |
-| `weather`   | `!daily`        | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides  |
-| `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                         |
-| `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                       |
-| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                             |
-| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering        |
-| `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                        |
+| Plugin      | Command         | Matrix Support | Radio Support | Description                                                              |
+| ----------- | --------------- | -------------- | ------------- | ------------------------------------------------------------------------ |
+| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay; optional ping/pong mimic mode         |
+| `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                            |
+| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
+| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
+| `weather`   | `!daily`        | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
+| `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                        |
+| `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                      |
+| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                            |
+| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering       |
+| `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                       |
 
 ## Plugin Locations
 
@@ -107,6 +107,64 @@ For example, to use the map plugin, send:
 
 Or configure `require_bot_mention: false` to allow bare commands like `!map`.
 
+## Ping Plugin
+
+The Ping plugin provides a simple connectivity check on both Matrix and Meshtastic.
+
+### Standard Command Behavior
+
+The expected command is:
+
+- **`!ping`** → replies with `pong` / `pong!` depending on transport
+
+On Matrix, use `!ping` like other core commands.
+On Meshtastic, `!ping` is also the standard explicit command.
+
+### Mimic Mode
+
+The plugin includes an optional mode that allows it to respond to standalone `ping` in mesh messages without requiring the `!` prefix. When enabled, responses mirror the case and nearby punctuation.
+
+Examples:
+
+- `ping` → `pong`
+- `Ping` → `Pong`
+- `PING` → `PONG`
+- `Ping?` → `Pong?`
+- `PiNg!?!` → `PoNg!?!`
+- `PING!!!!?` → `PONG!!!!?`
+
+If more than five `!` or `?` characters are used, the response becomes:
+
+- `Pong...`
+
+### `mimic_mode` Configuration
+
+Because this behavior can trigger on normal conversation, it is disabled by default.
+
+```yaml
+plugins:
+  ping:
+    active: true
+    mimic_mode: false # Recommended default
+```
+
+Enable it if you want the original "playful" behavior:
+
+```yaml
+plugins:
+  ping:
+    active: true
+    mimic_mode: true
+```
+
+### Important Behavior Notes
+
+- `mimic_mode` only affects mesh-side matching of standalone `ping` text.
+- When disabled, the plugin behaves like other commands and requires `!ping`.
+- `require_bot_mention` and `mimic_mode` control different things:
+  - `require_bot_mention` → Matrix mention requirement
+  - `mimic_mode` → mesh auto-response behavior
+
 ## Map Plugin
 
 The Map plugin displays mesh radio nodes on a world map with precision circles showing node ranges. Node locations are randomly placed up to 10km away from their actual location to protect privacy. Uses async rendering for improved performance.
@@ -118,7 +176,7 @@ The Map plugin displays mesh radio nodes on a world map with precision circles s
 - **Custom Size**: `!map size=800,900` - Image dimensions in pixels (max 1000x1000)
 - **Combined**: `!map zoom=5 size=800,900` - Multiple options can be combined
 
-### Features
+### Map Features
 
 - Precision circles based on firmware-reported precision bits
 - Async image generation to prevent blocking
@@ -139,20 +197,20 @@ The Weather plugin provides weather forecasts for mesh radio nodes using their G
 
 All commands support optional `location=` parameter:
 
-- **Node Location**: Default behavior uses the radio node's GPS coordinates
-- **Custom Location**: `!weather location=New York, NY` - Geocodes location name
-- **Coordinates**: `!weather location=40.7128,-74.0060` - Use specific latitude/longitude
+- **Node Location**: Uses the radio node’s GPS coordinates
+- **Custom Location**: `!weather location=New York, NY`
+- **Coordinates**: `!weather location=40.7128,-74.0060`
 
-### Features
+### Weather Features
 
-- Automatic geocoding for location names using Open-Meteo API
-- Fallback to mesh network average location if node GPS unavailable
-- Humidity, wind speed/direction, and precipitation data
-- Temperature in Celsius (°C) or Fahrenheit (°F) based on units config
-- Async processing to prevent blocking
+- Automatic geocoding via Open-Meteo API
+- Fallback to mesh average location if GPS is unavailable
+- Humidity, wind, and precipitation data
+- Temperature units based on config (°C / °F)
+- Async processing
 
 ## Creating Your Own Plugins
 
-We encourage users to contribute their own plugins. See the [Plugin Development Guide](Plugin-Development-Guide) for details.
+We encourage users to contribute their own plugins. See the Plugin Development Guide for details.
 
-For a list of available community plugins, see the [Community Plugin List](Community-Plugin-List).
+For a list of available community plugins, see the Community Plugin List.

@@ -28,7 +28,7 @@ With the release of v1.0, there are some important changes to plugin development
 
 - **Configuration Path**: Configuration is now stored at `~/.mmrelay/config.yaml` by default
 
-- **Separate Branch and Tag Parameters**: Community plugins now support separate `branch:` and `tag:` parameters in config.yaml, allowing for more precise version control.
+- **Separate Ref Parameters**: Community plugins support `commit:`, `tag:`, and `branch:` parameters in config.yaml for precise version control (`commit` takes precedence over `tag`, and `tag` over `branch`).
 
 - **Automatic Dependency Installation**: The plugin system now automatically detects and installs dependencies from requirements.txt files, with support for both pip and pipx installations.
 
@@ -44,16 +44,21 @@ There are two ways to install plugins in MMRelay, each with different setup requ
 - **Installation**: Automatic - MMRelay clones the repository for you
 - **Directory structure**: System creates `~/.mmrelay/plugins/community/<repo_name>/`
 - **Configuration**: Use `community-plugins` section in config.yaml
+- **Config key mapping**: The key under `community-plugins` should match the plugin class `plugin_name`; the on-disk repo directory name may differ
+- **Update behavior**:
+  - `branch`: Tracks and refreshes from the remote branch on startup/reload
+  - `tag`: Pins to a release tag
+  - `commit`: Pins to an exact commit (highest precedence)
 - **Best for**: Sharing plugins, version control, automatic updates
 
 **Example configuration:**
 
 ```yaml
 community-plugins:
-  my_plugin:
+  my_plugin: # Should match plugin_name in your Plugin class
     active: true
     repository: https://github.com/username/my-plugin.git
-    branch: main # or tag: v1.0.0
+    branch: main # or tag: v1.0.0, or commit: <sha>
 ```
 
 ### Custom Plugins (Manual Installation)
@@ -82,7 +87,10 @@ custom-plugins:
     active: true
 ```
 
-**Important**: For custom plugins, the config key (`my_plugin`) must match both the directory name and the `plugin_name` attribute in your plugin class.
+**Important**:
+
+- For custom plugins, the config key (`my_plugin`) must match both the directory name and the `plugin_name` attribute in your plugin class.
+- For community plugins, the config key should also match `plugin_name`, even though the cloned folder name is based on the repository URL (`<repo_name>`).
 
 ## Prerequisites
 
@@ -169,9 +177,9 @@ Notice how simple this is - just define `plugin_name` as a class variable and im
 
 ### Step 3: Activate the Plugin in Your Configuration
 
-If your plugin is hosted in a repository and you want the relay to clone it automatically, specify the repository and either a branch or tag:
+If your plugin is hosted in a repository and you want the relay to clone it automatically, specify the repository and one ref (`commit`, `tag`, or `branch`):
 
-> **Note**: The plugin system now supports separate `branch:` and `tag:` parameters. Use `branch:` for development branches and `tag:` for specific version tags. If both are specified, the tag will take precedence.
+> **Note**: The plugin system supports `commit:`, `tag:`, and `branch:` parameters. Precedence is `commit > tag > branch`. For clarity and predictable behavior, define only one ref type per plugin.
 
 ```yaml
 community-plugins:
@@ -181,7 +189,18 @@ community-plugins:
     branch: main # Use branch: for branches
     # OR
     # tag: v1.0.0  # Use tag: for specific version tags
+    # OR
+    # commit: a1b2c3d4  # Pin to an exact commit
 ```
+
+### Step 3.1: Keeping Community Plugin Code Fresh
+
+For active community plugins, MMRelay syncs repositories at startup/reload using the configured ref:
+
+- `branch`: follows remote branch updates
+- `tag`/`commit`: remains pinned to the selected version
+
+To avoid stale Python bytecode behavior after updates, MMRelay removes plugin `__pycache__` directories and `.pyc` files before loading plugin modules.
 
 ### Step 4: Adding Dependencies
 
