@@ -121,7 +121,7 @@ This explicit response is normalized across Matrix and Meshtastic; mimic mode re
 
 ### Mimic Mode
 
-The plugin includes an optional mode that allows it to respond to bare ping-style mesh messages without requiring the `!` prefix. Matching is based on the first word only.
+The plugin includes an optional mode that allows it to respond to bare ping-style mesh messages without requiring the `!` prefix. Matching must cover the full message (after trimming), not just the first word.
 
 Examples:
 
@@ -131,17 +131,18 @@ Examples:
 - `Ping?` → `Pong?`
 - `PiNg!?!` → `PoNg!?!`
 - `PING!!!!?` → `PONG!!!!?`
-- `ping now` → `pong` (first-word trigger)
-- `how far does the ping go?` → ignored (not a bare ping-style message)
-
-Leading/trailing `!` and `?` wrappers are supported on the first word. Up to 5 wrappers on each side are mirrored. If either side exceeds 5 wrappers, the response falls back to:
-
-- `Pong...`
-
-Examples:
-
 - `!!!!!PInG?!!!!` → `!!!!!POnG?!!!!`
 - `!!!!!!PING?` → `Pong...`
+
+Ignored examples:
+
+- `ping now` → ignored
+- `ping me` → ignored
+- `how far does the ping go?` → ignored (not a bare ping-style message)
+
+Leading/trailing `!` and `?` wrappers are supported. Up to 5 wrappers on each side are mirrored. If either side exceeds 5 wrappers, the response falls back to:
+
+- `Pong...`
 
 ### `mimic_mode` Configuration
 
