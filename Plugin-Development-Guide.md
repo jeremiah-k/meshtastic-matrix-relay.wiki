@@ -278,7 +278,9 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
 - **Meshtastic Utilities**:
   - Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles connection management and queuing automatically.
   - Helper methods available: `is_direct_message(packet)` for DM detection and `get_my_node_id()` for accessing the relay's node ID.
-  - For mesh command parsing, use `parse_mesh_bang_command(text, commands)` from `BasePlugin` to parse leading `!command` patterns consistently.
+  - For mesh command parsing, use `parse_mesh_bang_command(text, commands)` from `BasePlugin` to parse `!command` patterns consistently.
+    - Default behavior matches only when `!command` is at the start of the message (ignoring leading spaces).
+    - Set `allow_anywhere=True` only when you intentionally need backward-compatible embedded matching.
   - You can also call `connect_meshtastic()` directly when you need access to node data, device metrics, or other client information.
 
     **Example Usage**:
