@@ -278,7 +278,24 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
 - **Meshtastic Utilities**:
   - Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles connection management and queuing automatically.
   - Helper methods available: `is_direct_message(packet)` for DM detection and `get_my_node_id()` for accessing the relay's node ID.
+  - For mesh command parsing, use `parse_mesh_bang_command(text, commands)` from `BasePlugin` to parse leading `!command` patterns consistently.
   - You can also call `connect_meshtastic()` directly when you need access to node data, device metrics, or other client information.
+
+    **Example Usage**:
+
+  ```python
+  async def handle_meshtastic_message(self, packet, formatted_message, longname, meshnet_name):
+      decoded = packet.get("decoded", {})
+      text = decoded.get("text")
+      parsed = self.parse_mesh_bang_command(text, ("status", "uptime"))
+      if parsed is None:
+          return False
+
+      command, args = parsed
+      # command is canonicalized to the value from the commands tuple
+      await self.send_message(f"{command}: {args or 'ok'}", channel=packet.get("channel", 0))
+      return True
+  ```
 
 - **Database Utilities**:
   - For storing plugin-specific data, use the data persistence methods provided by `BasePlugin`. If you need to access node information like long names or short names, you can use functions from `db_utils.py`.
