@@ -115,9 +115,9 @@ The Ping plugin provides a simple connectivity check on both Matrix and Meshtast
 
 The expected command is:
 
-- **`!ping`** → replies with `pong!`
+- **`!ping`** → replies with `pong!` (default mode)
 
-This explicit response is normalized across Matrix and Meshtastic; mimic mode remains mesh-side only.
+This explicit response is normalized across Matrix and Meshtastic in default mode; mimic mode remains mesh-side only and uses mimic formatting rules.
 
 ### Mimic Mode
 
@@ -126,13 +126,17 @@ The plugin includes an optional mode that allows it to respond to bare ping-styl
 Examples:
 
 - `ping` → `pong`
+- `!ping` → `!pong`
 - `Ping` → `Pong`
 - `PING` → `PONG`
+- `!PING` → `!PONG`
 - `Ping?` → `Pong?`
 - `PiNg!?!` → `PoNg!?!`
 - `PING!!!!?` → `PONG!!!!?`
-- `!!!!!PInG?!!!!` → `!!!!!POnG?!!!!`
-- `!!!!!!PING?` → `Pong...`
+- `!!!ping!!!` → `!!!pong!!!`
+- `!!PInG?!!` → `!!POnG?!!`
+- `?!?Ping??` → `?!?Pong??`
+- `!!!!!Ping?????` → `!!!!!Pong?????`
 
 Ignored examples:
 
@@ -140,9 +144,14 @@ Ignored examples:
 - `ping me` → ignored
 - `how far does the ping go?` → ignored (not a bare ping-style message)
 
-Leading/trailing `!` and `?` wrappers are supported. Up to 5 wrappers on each side are mirrored. If either side exceeds 5 wrappers, the response falls back to:
+Leading/trailing `!` and `?` wrappers are supported. Up to 5 wrapper characters on each side are mirrored. If either side exceeds 5, the response falls back to:
 
 - `Pong...`
+
+Fallback examples:
+
+- `!!!!!!Ping????` → `Pong...`
+- `??pIng!!!!!!` → `Pong...`
 
 ### `mimic_mode` Configuration
 
@@ -166,7 +175,7 @@ plugins:
 
 ### Important Behavior Notes
 
-- `mimic_mode` only affects mesh-side matching of bare ping-style messages.
+- `mimic_mode` only affects mesh-side matching of ping-style messages (with optional `!`/`?` wrappers).
 - When disabled, the plugin behaves like other commands and requires `!ping`.
 - `require_bot_mention` and `mimic_mode` control different things:
   - `require_bot_mention` → Matrix mention requirement
