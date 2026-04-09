@@ -4,18 +4,18 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 
 ## Available Core Plugins
 
-| Plugin      | Command         | Matrix Support | Radio Support | Description                                                              |
-| ----------- | --------------- | -------------- | ------------- | ------------------------------------------------------------------------ |
-| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay; optional ping/pong mimic mode         |
-| `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                            |
-| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
-| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
-| `weather`   | `!daily`        | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides |
-| `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                        |
-| `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                      |
-| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                            |
-| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering       |
-| `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                       |
+| Plugin      | Command         | Matrix Support | Radio Support | Description                                                                                                     |
+| ----------- | --------------- | -------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay; explicit `!ping` replies with `pong!`; optional mimic mode remains mesh-side |
+| `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                                                                   |
+| `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides                                        |
+| `weather`   | `!hourly`       | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides                                        |
+| `weather`   | `!daily`        | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides                                        |
+| `telemetry` | `!batteryLevel` | yes            | no            | Graph of avg Mesh battery level for last 12 hours                                                               |
+| `telemetry` | `!voltage`      | yes            | no            | Graph of avg Mesh battery voltage for last 12 hours                                                             |
+| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                                                                   |
+| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering                                              |
+| `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                                                              |
 
 ## Plugin Locations
 
@@ -115,14 +115,13 @@ The Ping plugin provides a simple connectivity check on both Matrix and Meshtast
 
 The expected command is:
 
-- **`!ping`** → replies with `pong` / `pong!` depending on transport
+- **`!ping`** → replies with `pong!`
 
-On Matrix, use `!ping` like other core commands.
-On Meshtastic, `!ping` is also the standard explicit command.
+This explicit response is normalized across Matrix and Meshtastic; mimic mode remains mesh-side only.
 
 ### Mimic Mode
 
-The plugin includes an optional mode that allows it to respond to standalone `ping` in mesh messages without requiring the `!` prefix. When enabled, responses mirror the case and nearby punctuation.
+The plugin includes an optional mode that allows it to respond to bare ping-style mesh messages without requiring the `!` prefix. When enabled, responses mirror case and nearby punctuation.
 
 Examples:
 
@@ -132,6 +131,7 @@ Examples:
 - `Ping?` → `Pong?`
 - `PiNg!?!` → `PoNg!?!`
 - `PING!!!!?` → `PONG!!!!?`
+- `how far does the ping go?` → ignored (not a bare ping-style message)
 
 If more than five `!` or `?` characters are used, the response becomes:
 
@@ -139,7 +139,7 @@ If more than five `!` or `?` characters are used, the response becomes:
 
 ### `mimic_mode` Configuration
 
-Because this behavior can trigger on normal conversation, it is disabled by default.
+Because this behavior is optional and can generate extra mesh replies, it is disabled by default.
 
 ```yaml
 plugins:
@@ -159,7 +159,7 @@ plugins:
 
 ### Important Behavior Notes
 
-- `mimic_mode` only affects mesh-side matching of standalone `ping` text.
+- `mimic_mode` only affects mesh-side matching of bare ping-style messages.
 - When disabled, the plugin behaves like other commands and requires `!ping`.
 - `require_bot_mention` and `mimic_mode` control different things:
   - `require_bot_mention` → Matrix mention requirement
