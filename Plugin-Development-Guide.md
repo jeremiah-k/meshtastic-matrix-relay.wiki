@@ -8,14 +8,14 @@ We'll cover everything from setting up your development environment to creating 
 
 With the release of v1.0, there are some important changes to plugin development:
 
-- **New Plugin Locations**: Plugins are now stored in standardized locations:
+- **Unified Runtime Home**: MMRelay stores runtime data under `MMRELAY_HOME` (default `~/.mmrelay/`), including plugin files.
   - Core plugins: Included in the package
-  - Custom plugins: `~/.mmrelay/plugins/custom/`
-  - Community plugins: `~/.mmrelay/plugins/community/`
+  - Community plugins: Synced automatically by MMRelay
+  - Custom plugins: Manual plugins under `MMRELAY_HOME/plugins/custom/`
 
 - **Standardized Data Storage**: Plugin data should be stored in standardized locations:
   - Database data: Use `BasePlugin` methods like `store_node_data()` and `get_node_data()`
-  - File data: Use `self.get_plugin_data_dir()` to get `~/.mmrelay/data/plugins/<plugin_name>/`
+  - File data: Use `self.get_plugin_data_dir()` to get `MMRELAY_HOME/data/plugins/<plugin_name>/` (default `~/.mmrelay/data/plugins/<plugin_name>/`)
 
 - **Absolute Imports**: The codebase now uses absolute imports. When developing plugins, you should use:
 
@@ -26,11 +26,11 @@ With the release of v1.0, there are some important changes to plugin development
 
 - **Matrix Client Usage**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
 
-- **Configuration Path**: Configuration is now stored at `~/.mmrelay/config.yaml` by default
+- **Configuration Path**: Configuration is stored at `MMRELAY_HOME/config.yaml` (default `~/.mmrelay/config.yaml`)
 
-- **Separate Ref Parameters**: Community plugins support `commit:`, `tag:`, and `branch:` parameters in config.yaml for precise version control (`commit` takes precedence over `tag`, and `tag` over `branch`).
+- **Separate Ref Parameters**: Community plugins support `commit:`, `tag:`, and `branch:` parameters in config.yaml (`commit` is the safest option; precedence is `commit > tag > branch`).
 
-- **Automatic Dependency Installation**: The plugin system now automatically detects and installs dependencies from requirements.txt files, with support for both pip and pipx installations.
+- **Per-Plugin Dependency Installation**: Community plugin dependencies are disabled by default. Set `install_requirements: true` only for trusted plugins; commit pins are preferred, and explicit branch/tag refs are allowed with warnings.
 
 - **Improved Error Handling**: Better error messages and logging for plugin loading issues, with specific guidance for resolving dependency problems.
 
@@ -42,14 +42,16 @@ There are two ways to install plugins in MMRelay, each with different setup requ
 
 - **What they are**: Plugins hosted in Git repositories (GitHub, GitLab, etc.)
 - **Installation**: Automatic - MMRelay clones the repository for you
-- **Directory structure**: System creates `~/.mmrelay/plugins/community/<repo_name>/`
+- **Directory structure**: Managed automatically by MMRelay
 - **Configuration**: Use `community-plugins` section in config.yaml
 - **Config key mapping**: The key under `community-plugins` should match the plugin class `plugin_name`; the on-disk repo directory name may differ
 - **Update behavior**:
-  - `branch`: Tracks and refreshes from the remote branch on startup/reload
-  - `tag`: Pins to a release tag
-  - `commit`: Pins to an exact commit (highest precedence)
-- **Best for**: Sharing plugins, version control, automatic updates
+  - `commit`: Pins to an exact commit (recommended)
+  - `tag`: Pins to a tag (tags can be retargeted)
+  - `branch`: Moving target, not recommended in production
+- **Best for**: Sharing plugins and reproducible pinned deployments
+
+> **Security note**: Community plugins run in the same MMRelay process and inherit its permissions. Use trusted sources and prefer commit-pinned refs.
 
 **Example configuration:**
 
@@ -58,14 +60,15 @@ community-plugins:
   my_plugin: # Should match plugin_name in your Plugin class
     active: true
     repository: https://github.com/username/my-plugin.git
-    branch: main # or tag: v1.0.0, or commit: <sha>
+    commit: 0123456789abcdef0123456789abcdef01234567
+    install_requirements: true # Optional; commit pins preferred
 ```
 
 ### Custom Plugins (Manual Installation)
 
 - **What they are**: Plugins you install manually on your system
-- **Installation**: Manual - you create the directory structure yourself
-- **Directory structure**: You must create `~/.mmrelay/plugins/custom/<plugin_name>/`
+- **Installation**: Manual - you create the directory and place plugin files
+- **Directory structure**: `MMRELAY_HOME/plugins/custom/<plugin_name>/` (default `~/.mmrelay/plugins/custom/<plugin_name>/`)
 - **Configuration**: Use `custom-plugins` section in config.yaml
 - **Best for**: Private plugins, local development, one-off customizations
 
@@ -73,10 +76,11 @@ community-plugins:
 
 ```bash
 # Create the plugin directory (must match config name)
-mkdir -p ~/.mmrelay/plugins/custom/my_plugin
+PLUGIN_HOME="${MMRELAY_HOME:-$HOME/.mmrelay}"
+mkdir -p "$PLUGIN_HOME/plugins/custom/my_plugin"
 
 # Copy your plugin file into the directory
-cp my_plugin.py ~/.mmrelay/plugins/custom/my_plugin/
+cp my_plugin.py "$PLUGIN_HOME/plugins/custom/my_plugin/"
 ```
 
 **Example configuration:**
@@ -177,34 +181,42 @@ Notice how simple this is - just define `plugin_name` as a class variable and im
 
 ### Step 3: Activate the Plugin in Your Configuration
 
-If your plugin is hosted in a repository and you want the relay to clone it automatically, specify the repository and one ref (`commit`, `tag`, or `branch`):
+If your plugin is hosted in a repository and you want the relay to clone it automatically, specify the repository and use a commit pin:
 
-> **Note**: The plugin system supports `commit:`, `tag:`, and `branch:` parameters. Precedence is `commit > tag > branch`. For clarity and predictable behavior, define only one ref type per plugin.
+> **Note**: `commit:` is recommended for production. `tag:` and `branch:` are mutable/moving and less safe.
 
 ```yaml
 community-plugins:
   simple_responder:
     active: true
     repository: https://github.com/YourUsername/SimpleResponder.git
-    branch: main # Use branch: for branches
-    # OR
-    # tag: v1.0.0  # Use tag: for specific version tags
-    # OR
-    # commit: a1b2c3d4  # Pin to an exact commit
+    commit: 0123456789abcdef0123456789abcdef01234567
+    install_requirements: true # Optional; commit pins preferred
 ```
 
 ### Step 3.1: Keeping Community Plugin Code Fresh
 
 For active community plugins, MMRelay syncs repositories at startup/reload using the configured ref:
 
-- `branch`: follows remote branch updates
-- `tag`/`commit`: remains pinned to the selected version
+- `commit`: remains pinned to the selected version and MMRelay can notify when upstream default-branch HEAD moves
+- `tag`: remains pinned to the selected tag (tags can still be retargeted)
+- `branch`: follows remote branch updates (moving target)
 
 To avoid stale Python bytecode behavior after updates, MMRelay removes plugin `__pycache__` directories and `.pyc` files before loading plugin modules.
 
 ### Step 4: Adding Dependencies
 
-If your plugin requires additional Python packages, you can include a `requirements.txt` file in your repository. The plugin loader will automatically detect and install these dependencies when the plugin is loaded.
+If your plugin requires additional Python packages, you can include a `requirements.txt` file in your repository.
+
+#### Community Plugin Dependency Installation
+
+- **Default behavior**: Community plugin dependencies are not auto-installed.
+- **Opt-in**: Set `install_requirements: true` on the plugin.
+- **Ref behavior**: `commit` refs are preferred and allow dependency install.
+- **Ref behavior**: Explicit `branch` and `tag` refs allow dependency install but log warnings.
+- **Ref behavior**: Missing ref (implicit default branch) is not eligible for dependency install.
+- **Install timing**: Dependencies install once per resolved local commit.
+- **Install timing**: No reinstall when the checked-out commit is unchanged.
 
 ```text
 # Example requirements.txt
@@ -212,7 +224,7 @@ gpxpy==1.5.0
 requests==2.28.1
 ```
 
-The plugin system will automatically detect whether mmrelay is installed with pip or pipx and use the appropriate method to install dependencies:
+When dependency install is enabled for a plugin, MMRelay detects whether it runs under pip or pipx and uses the appropriate install method:
 
 - For pip installations: `pip install -r requirements.txt`
 - For pipx installations: `pipx inject mmrelay <package>` for each package
