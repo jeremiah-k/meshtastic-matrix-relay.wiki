@@ -24,7 +24,7 @@ With the release of v1.0, there are some important changes to plugin development
   from mmrelay.matrix_utils import bot_command
   ```
 
-- **Matrix Client Usage**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
+- **Matrix Client Usage**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically. When responding to a command, pass `reply_to_event_id=event.event_id` so the response appears as a reply to the triggering message in Matrix clients.
 
 - **Configuration Path**: Configuration is stored at `MMRELAY_HOME/config.yaml` (default `~/.mmrelay/config.yaml`)
 
@@ -170,7 +170,7 @@ class Plugin(BasePlugin):
         if bot_command("hello", event, require_mention=self.get_require_bot_mention()):
             # Use the send_matrix_message method from BasePlugin
             # This method handles client initialization and error checking automatically
-            await self.send_matrix_message(room.room_id, "Hello from Matrix!")
+            await self.send_matrix_message(room.room_id, "Hello from Matrix!", reply_to_event_id=event.event_id)
             return True  # Indicate that we handled the message
         return False  # Indicate that we did not handle the message
 ```
@@ -278,7 +278,7 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
   async def handle_room_message(self, room, event, full_message):
       if bot_command("status", event, require_mention=self.get_require_bot_mention()):
           # Handle the 'status' command using the BasePlugin method
-          await self.send_matrix_message(room.room_id, "System is running smoothly.")
+          await self.send_matrix_message(room.room_id, "System is running smoothly.", reply_to_event_id=event.event_id)
           return True  # Indicate that we handled the message
       return False
   ```
