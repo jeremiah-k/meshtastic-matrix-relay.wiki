@@ -66,7 +66,7 @@ This software application relays messages between Meshtastic devices and Matrix 
 - **Smart connection detection** with configurable heartbeat monitoring
 - **Message truncation** to fit Meshtastic's payload size
 - **Custom fields** for identifying the sender and mesh network in Matrix messages
-- **Plugin system** for extending functionality
+- **Plugin system** with core, community, and custom plugin support
 - **Cross-platform reactions support**
 
 ### Custom Fields in Matrix Messages

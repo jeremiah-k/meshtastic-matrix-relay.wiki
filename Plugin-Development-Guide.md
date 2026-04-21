@@ -124,6 +124,9 @@ The `BasePlugin` is designed to provide a consistent interface for all plugins. 
 - **Data Storage**: Methods like `store_node_data()`, `get_node_data()`, and `delete_node_data()` let plugins persistently store data specific to nodes.
 - **Message Handling**: Plugins can react to incoming messages from Meshtastic or Matrix by implementing specific methods.
 - **Configuration Options**: Plugins can access configuration options like `channels` from the `config.yaml` file. Note that the `message_delay` is now configured globally under the `meshtastic` section.
+- **Reactions**: `send_matrix_reaction(room_id, event_id, emoji)` — send emoji reactions to Matrix events for immediate visual feedback.
+- **Command Parsing**: `get_matching_matrix_command_with_args(event)` — unified command matching and argument extraction in a single call. Returns `(command, args)` if matched, `None` otherwise.
+- **Reply Threading**: `send_message()` supports `reply_id` for Meshtastic reply threading; `send_matrix_message()` supports `reply_to_event_id` for Matrix reply threading.
 
 Each plugin must implement two key methods:
 
@@ -268,7 +271,9 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
 
 - **Matrix Utilities**:
   - `bot_command(command, event, require_mention=False)`: A function from `matrix_utils.py` that helps determine if a Matrix message is a command directed at the bot. Core plugins use `require_mention=True` by default - use `self.get_require_bot_mention()` to respect configuration.
-  - `send_matrix_message()`: Use this method from `BasePlugin` to send Matrix messages. It handles client initialization and error checking automatically.
+  - `send_matrix_message(room_id, message, formatted=True, reply_to_event_id=None)`: Use this method from `BasePlugin` to send Matrix messages. It handles client initialization and error checking automatically. Pass `reply_to_event_id` to send the message as a reply to a specific event.
+  - `send_matrix_reaction(room_id, event_id, emoji)`: Send an emoji reaction to a Matrix event. Use this to provide immediate visual feedback (e.g. ✅ for success, ❌ for errors).
+  - `get_matching_matrix_command_with_args(event)`: The preferred way to handle Matrix commands. Performs single-pass command matching and argument extraction. Returns `(command, args)` if a matching command is found, `None` otherwise. Handles bot mention detection, HTML normalization, and MXID pill support internally.
 
     **Example Usage**:
 
@@ -283,12 +288,34 @@ Besides the methods in `BasePlugin`, there are several functions in the relay's 
       return False
   ```
 
+  **Using `get_matching_matrix_command_with_args`** (preferred for new plugins):
+
+  ```python
+  async def handle_room_message(self, room, event, full_message):
+      result = self.get_matching_matrix_command_with_args(event)
+      if result is None:
+          return False
+
+      command, args = result
+      await self.send_matrix_message(room.room_id, f"You said: {args}", reply_to_event_id=event.event_id)
+      await self.send_matrix_reaction(room.room_id, event.event_id, "✅")
+      return True
+  ```
+
+  **Sending Reactions**:
+
+  ```python
+  # Send a reaction to confirm command processing
+  await self.send_matrix_reaction(room.room_id, event.event_id, "✅")
+
+  # Send a reaction to indicate an error
+  await self.send_matrix_reaction(room.room_id, event.event_id, "❌")
+  ```
+
   > **Note**: Core plugins use `require_mention=True` by default. Use `self.get_require_bot_mention()` to respect the configured behavior.
 
-  > 💡 **Tip**: Use the `send_matrix_message()` method from `BasePlugin` for sending Matrix messages. This method handles client initialization and error checking automatically.
-
 - **Meshtastic Utilities**:
-  - Use the `send_message()` method from `BasePlugin` for sending Meshtastic messages. This method handles connection management and queuing automatically.
+  - Use the `send_message(text, channel=0, destination_id=None, reply_id=None)` method from `BasePlugin` for sending Meshtastic messages. It handles connection management and queuing automatically. Pass `reply_id` to include a reply reference so clients render it as a reply to the original message.
   - Helper methods available: `is_direct_message(packet)` for DM detection and `get_my_node_id()` for accessing the relay's node ID.
   - For mesh command parsing, use `parse_mesh_bang_command(text, commands)` from `BasePlugin` to parse `!command` patterns consistently.
     - Default behavior matches only when `!command` is at the start of the message (ignoring leading spaces).
@@ -567,6 +594,8 @@ async def handle_meshtastic_message(self, packet, formatted_message, longname, m
 
 **Note on Response Delay**: If your plugin automatically responds to mesh commands, respect the `message_delay` configuration option. It's set globally under `meshtastic` in `config.yaml`. Retrieve it using `self.get_response_delay()` and apply it before sending your response, as shown above. This helps manage network traffic and prevents overwhelming the mesh network.
 
+> **Note**: The config key `plugin_response_delay` is deprecated. Use `message_delay` instead. If both are present, `message_delay` takes precedence. The minimum enforced delay is 2.0 seconds.
+
 **Example `config.yaml` Setting:**
 
 ```yaml
@@ -643,6 +672,15 @@ async def handle_room_message(self, room, event, full_message):
    - For structured data: Use the database methods (`store_node_data()`, `get_node_data()`, etc.)
    - For files and binary data: Use `self.get_plugin_data_dir()` to get the plugin's data directory
 10. **Helper Methods Available**: Use `is_direct_message(packet)` and `get_my_node_id()` for common patterns, or call `connect_meshtastic()` directly when you need access to node data or device metrics.
+11. **Use Matrix Reactions**: Send ✅/❌ emoji reactions to provide immediate visual feedback to users. Core plugins use this pattern consistently:
+
+    ```python
+    try:
+        # ... process command ...
+        await self.send_matrix_reaction(room.room_id, event.event_id, "✅")
+    except Exception:
+        await self.send_matrix_reaction(room.room_id, event.event_id, "❌")
+    ```
 
 ## Next Steps
 
