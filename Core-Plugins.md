@@ -6,6 +6,7 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 
 | Plugin      | Command         | Matrix Support | Radio Support | Description                                                                                                     |
 | ----------- | --------------- | -------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
+| `help`      | `!help`         | yes            | no            | List all available commands or show help for a specific command                                                 |
 | `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay; explicit `!ping` replies with `pong!`; optional mimic mode remains mesh-side |
 | `health`    | `!health`       | yes            | no            | Show mesh health with clearer status messages                                                                   |
 | `weather`   | `!weather`      | no             | yes           | Weather forecasts with current/hourly/daily modes and location overrides                                        |
@@ -16,6 +17,7 @@ M<>M Relay includes several built-in plugins that extend its functionality. Thes
 | `telemetry` | `!airUtilTx`    | yes            | no            | Graph of avg Mesh airUtilTx for last 12 hours                                                                   |
 | `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering                                              |
 | `nodes`     | `!nodes`        | yes            | no            | List all nodes in the mesh network                                                                              |
+| `drop`      | `!drop`         | no             | yes           | Location-based message delivery; stores messages at a position and delivers them to nearby nodes                |
 
 ## Plugin Locations
 

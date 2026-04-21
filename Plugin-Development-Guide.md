@@ -100,7 +100,7 @@ custom-plugins:
 
 To develop plugins for M<>M Relay, you'll need:
 
-- Python 3.9+
+- Python 3.10+
 - A working installation of the M<>M Relay application
 - Familiarity with Python and some experience with asynchronous programming (if you're new to these, this is a good way to learn!)
 - A text editor or IDE (e.g., VS Code, PyCharm. I prefer [VSCodium](https://vscodium.com/))
@@ -505,12 +505,27 @@ plugins:
 
 ### Scheduling Background Tasks
 
-If your plugin needs to perform periodic tasks, use the built-in scheduling capabilities from `BasePlugin`. The `start()` method lets you set up recurring background jobs:
+If your plugin needs to perform periodic tasks, you can configure scheduled execution via your plugin's config. The `BasePlugin.start()` method reads the `schedule` block from plugin configuration and sets up recurring calls to your `background_job` method automatically. You do not need to override `start()` for basic scheduling.
+
+Implement a `background_job` method in your plugin:
 
 ```python
-def start(self):
-    schedule.every(5).minutes.do(self.background_job)
+def background_job(self):
+    """Called on the configured schedule."""
+    self.logger.info("Running periodic task")
 ```
+
+Then configure the schedule interval in your plugin's config:
+
+```yaml
+plugins:
+  my_plugin:
+    active: true
+    schedule:
+      minutes: 5
+```
+
+Supported `schedule` keys: `seconds`, `minutes`, `hours`, and `at` (for time-of-day, combined with `hours` or `minutes`).
 
 ### Handling Meshtastic-Specific Commands
 
@@ -561,11 +576,13 @@ meshtastic:
 
 ## Appendix: `bot_command()` Implementation
 
-The `bot_command` helper (in `matrix_utils.py`) determines whether an incoming Matrix message is a command for this bot. It accepts a `require_mention` flag:
+The `bot_command` helper (in `matrix_utils.py`, implemented in `matrix/command_bridge.py`) determines whether an incoming Matrix message is a command for this bot. It accepts a `require_mention` flag:
 
 ```python
 def bot_command(command: str, event, require_mention: bool = False) -> bool:
     full_message = (getattr(event, "body", "") or "").strip()
+    if not command:
+        return False
     content = event.source.get("content", {})
     formatted_body = content.get("formatted_body", "")
 
@@ -574,23 +591,24 @@ def bot_command(command: str, event, require_mention: bool = False) -> bool:
 
     bodies = [full_message, text_content]
 
+    bare_pattern = rf"^!{re.escape(command)}(?:\s|$)"
+
     if not require_mention and any(
-        body.startswith(f"!{command}") for body in bodies if body
+        re.match(bare_pattern, body, re.IGNORECASE) for body in bodies if body
     ):
         return True
 
     mention_parts = []
-    if bot_user_id:
-        mention_parts.append(re.escape(bot_user_id))
-    if bot_user_name:
-        mention_parts.append(re.escape(bot_user_name))
+    for ident in (bot_user_id, bot_user_name):
+        if ident:
+            mention_parts.append(re.escape(str(ident)))
 
     if not mention_parts:
         return False
 
-    pattern = rf"^(?:{'|'.join(mention_parts)})[,:;]?\s*!{re.escape(command)}"
+    pattern = rf"^(?:{'|'.join(mention_parts)})[,:;]?\s*!{re.escape(command)}(?:\s|$)"
 
-    return any(re.match(pattern, body) for body in bodies if body)
+    return any(re.match(pattern, body, re.IGNORECASE) for body in bodies if body)
 ```
 
 ### Default Behavior

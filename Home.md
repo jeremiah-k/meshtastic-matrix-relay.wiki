@@ -96,5 +96,5 @@ Beyond practical uses, the relay adds a fun element to Meshtastic. Connect with 
 
 ## Join the Community
 
-- Project room: [#mmrelay:meshnet.club](https://matrix.to/#/#mmrelay:meshnet.club)
-- Public relay room: [#relay-room:meshnet.club](https://matrix.to/#/#relay-room:meshnet.club)
+- Project room: [#mmrelay:matrix.org](https://matrix.to/#/#mmrelay:matrix.org)
+- Public relay room: [#mmrelay-relay-room:matrix.org](https://matrix.to/#/#mmrelay-relay-room:matrix.org)
