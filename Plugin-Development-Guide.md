@@ -242,6 +242,31 @@ DEBUG:Plugin:simple_responder:Started with priority=10
 
 You can then send messages via Meshtastic or Matrix to verify that the plugin is working as expected.
 
+### Step 6: Publishing and Versioning
+
+Once your plugin is working, create a versioned release so users can pin to a specific commit. This is the recommended workflow for sharing community plugins:
+
+**1. Tag your release** with a semantic version:
+
+```bash
+git tag -a v1.0.0 -m "v1.0.0 - Initial release"
+git push --tags
+```
+
+**2. Update your README** with the pinned commit hash so users can copy the config snippet directly:
+
+```yaml
+community-plugins:
+  simple_responder:
+    active: true
+    repository: https://github.com/YourUsername/SimpleResponder.git
+    commit: 0123456789abcdef0123456789abcdef01234567 # Pin to v1.0.0
+```
+
+> **Tip:** You can also create a GitHub Release from your tag to include release notes and the config snippet. This gives users a clean landing page with everything they need to get started.
+
+**3. For updates**, tag a new version (`v1.1.0`, etc.) and update the commit hash in your README and release notes. Users update their config to the new hash to pick up changes.
+
 ## Creating a "Hello World" Plugin
 
 Now, let's create a **HelloWorld** plugin. This plugin will simply log "Hello world" when it receives a message from either Meshtastic or Matrix, but won't send any responses.
