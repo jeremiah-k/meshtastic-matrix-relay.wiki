@@ -246,7 +246,15 @@ You can then send messages via Meshtastic or Matrix to verify that the plugin is
 
 Once your plugin is working, create a versioned release so users can pin to a specific commit. This is the recommended workflow for sharing community plugins:
 
-**1. Tag your release** with a semantic version:
+**1. Create a release** using the [GitHub CLI](https://cli.github.com/):
+
+```bash
+gh release create v1.0.0 --generate-notes
+```
+
+This creates the git tag and a GitHub Release in one step, with auto-generated release notes from your merged PRs and commits. You can edit the notes afterward on the release page. Add `--draft` to save without publishing, or `--prerelease` for pre-release versions.
+
+If you don't have `gh` installed, you can create the tag manually:
 
 ```bash
 git tag -a v1.0.0 -m "v1.0.0 - Initial release"
@@ -263,9 +271,7 @@ community-plugins:
     commit: 0123456789abcdef0123456789abcdef01234567 # Pin to v1.0.0
 ```
 
-> **Tip:** You can also create a GitHub Release from your tag to include release notes and the config snippet. This gives users a clean landing page with everything they need to get started.
-
-**3. For updates**, tag a new version (`v1.1.0`, etc.) and update the commit hash in your README and release notes. Users update their config to the new hash to pick up changes.
+**3. For future updates**, create a new release (`v1.1.0`, etc.) and update the commit hash in your README and release notes. Users update their config to the new hash to pick up changes.
 
 ## Creating a "Hello World" Plugin
 
