@@ -52,8 +52,7 @@ the important part is that the bot account can access them.
 
 ## Mapping Matrix rooms to Meshtastic channels
 
-The `matrix_rooms` section associates each configured Matrix room with a
-Meshtastic channel number:
+The `matrix_rooms` section maps a Meshtastic channel to a Matrix room:
 
 ```yaml
 matrix_rooms:
@@ -63,11 +62,15 @@ matrix_rooms:
     meshtastic_channel: 1
 ```
 
-A mapping entry points one Matrix room at one Meshtastic channel. The overall
-relationship is **not required to be globally one-to-one**: multiple Matrix
-rooms may be configured for the same Meshtastic channel. When an eligible mesh
-message arrives on that channel, MMRelay can relay it to each configured room
-for that channel.
+Meshtastic firmware provides eight channels per node, numbered 0–7. MMRelay
+requires at least one mapped channel and supports mapping up to all eight.
+Within one MMRelay instance the mapping is **1:1**: one Meshtastic channel maps
+to one Matrix room.
+
+To bridge multiple meshnets into a shared Matrix room, run one MMRelay
+instance per meshnet and map each instance's channel to the same room. Relayed
+messages carry custom fields (`meshtastic_longname`, `meshtastic_meshnet`) so
+the origin meshnet and sender stay visible in the room.
 
 Unmapped rooms and channels are not automatically bridged simply because the
 bot or Meshtastic node can see them.
@@ -78,7 +81,7 @@ For an eligible packet on a configured channel:
 
 1. The Meshtastic mesh delivers the packet to the node connected to MMRelay.
 2. MMRelay applies its packet-routing and room-mapping rules.
-3. MMRelay posts the message into the mapped Matrix room or rooms using the bot account.
+3. MMRelay posts the message into the Matrix room mapped to that channel using the bot account.
 4. The Meshtastic sender, meshnet, channel, and related information can be preserved as message attribution and event metadata.
 
 The **Matrix event sender is the MMRelay bot**. A Meshtastic long name or node ID
