@@ -68,37 +68,75 @@ Within one MMRelay instance the mapping is **1:1**: one Meshtastic channel maps
 to one Matrix room.
 
 To bridge multiple meshnets into a shared Matrix room, run one MMRelay
-instance per meshnet and map each instance's channel to the same room. Relayed
-messages carry custom fields (`meshtastic_longname`, `meshtastic_meshnet`) so
-the origin meshnet and sender stay visible in the room.
+instance per meshnet and map each instance's channel to the same room. Each
+instance relays as its own bot account, and each message carries its origin —
+see [Multiple meshnets in one room](#multiple-meshnets-in-one-room) for how
+that round-trips.
 
 Unmapped rooms and channels are not automatically bridged simply because the
 bot or Meshtastic node can see them.
 
 ## Meshtastic → Matrix
 
-For an eligible packet on a configured channel:
+For an eligible text packet on a mapped channel:
 
-1. The Meshtastic mesh delivers the packet to the node connected to MMRelay.
-2. MMRelay applies its packet-routing and room-mapping rules.
-3. MMRelay posts the message into the Matrix room mapped to that channel using the bot account.
-4. The Meshtastic sender, meshnet, channel, and related information can be preserved as message attribution and event metadata.
-
-The **Matrix event sender is the MMRelay bot**. A Meshtastic long name or node ID
-shown in the message is attribution supplied by the relay; it is not a
-Matrix-authenticated identity.
+1. The mesh delivers the packet to the node MMRelay is connected to. MMRelay
+   decodes it and resolves the sender's long/short name and meshnet name from
+   its node database.
+2. MMRelay prefixes the text with the sender and origin — `[Long name/Meshnet]: `
+   by default, configurable via `matrix.prefix_format` — and posts it to the
+   mapped room as the bot. The prefix is part of the message body, which is
+   how room members see who and where the message came from.
+3. The Matrix event also carries machine-readable fields
+   (`meshtastic_longname`, `meshtastic_shortname`, `meshtastic_meshnet`, the
+   Meshtastic packet ID, and the raw message text). These are not for display;
+   they exist so other MMRelay instances sharing the room can relay the
+   message onto their own meshnets with the original sender's identity intact
+   (see below).
+4. When message storage is enabled, MMRelay records the packet ID ↔ Matrix
+   event ID mapping in its SQLite database so later replies and reactions can
+   be correlated across the bridge.
 
 ## Matrix → Meshtastic
 
-For eligible traffic in a configured Matrix room:
+MMRelay ignores events sent by its own bot. For other events in a mapped room:
 
-1. MMRelay receives the Matrix event as its bot account.
-2. MMRelay finds the Meshtastic channel associated with that room.
-3. MMRelay formats the message for Meshtastic and passes it to its connected node.
-4. The node transmits it onto the configured mesh channel.
+- **Messages from Matrix users** are prefixed with the sender's Matrix display
+  name — `{display5}[M]: ` by default, so the mesh sees `Jerem[M]: hello` —
+  truncated to the Meshtastic payload size, and transmitted on the channel
+  mapped to that room. The `[M]` marker tells the mesh the sender is a Matrix
+  user; the format is configurable via `meshtastic.prefix_format`.
+- **Messages relayed by another MMRelay instance** are recognized by their
+  `meshtastic_*` fields. MMRelay reads the original sender's identity from the
+  event metadata — not from the display text — and transmits the message on
+  its own mesh with that identity preserved, so the receiving mesh sees the
+  original sender (`Alice/MeshnetA`), not a Matrix user. If the event's
+  meshnet matches the local one, the message is dropped, which prevents relay
+  loops.
+- **Replies** are sent as Meshtastic replies to the original packet, using the
+  stored ID mapping. **Reactions** become a short text notice on the mesh,
+  e.g. `Jerem[M] reacted 😀 to "message preview"`.
 
-Matrix sender information can be included in the relayed message so mesh users
-can see where it came from.
+Transmission to the mesh is gated by the `broadcast_enabled` setting, and bot
+commands from plugins are handled before anything is relayed.
+
+## Multiple meshnets in one room
+
+The multi-instance pattern relies on the event metadata described above:
+
+1. Alice sends a message on meshnet A. The meshnet A relay posts it to the
+   shared room as `[Alice/MeshnetA]: hello`, with Alice's identity and the
+   meshnet name in the event's `meshtastic_*` fields.
+2. The meshnet B relay sees the event from the meshnet A bot, reads the
+   metadata, and transmits the message on meshnet B with Alice's identity
+   preserved — nodes on meshnet B see the message as coming from
+   `Alice/MeshnetA`, not from a Matrix user or a foreign bot.
+3. Replies and reactions flow back through the same path, so a node on
+   meshnet B replying to Alice's message reaches meshnet A as a proper
+   Meshtastic reply.
+
+Every hop between meshnets is relay-to-relay over ordinary Matrix events;
+there is no separate inter-server channel.
 
 ## Identity and trust boundary
 
@@ -109,6 +147,11 @@ That means anyone able to send relay-eligible traffic on a bridged Meshtastic
 channel can cause the MMRelay bot to post corresponding traffic into its mapped
 Matrix room. Operators should therefore bridge only channels and rooms whose
 participants they intend to connect.
+
+In a multi-instance room, each relay forwards the attribution supplied by the
+other instances. That attribution is data carried in the event, not something
+Matrix verifies, so a misconfigured or untrusted instance can present forged
+sender names to your mesh.
 
 Matrix end-to-end encryption protects Matrix traffic and the MMRelay bot's
 Matrix device identity. It does not authenticate Meshtastic sender names across
