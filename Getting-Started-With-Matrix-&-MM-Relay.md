@@ -1,32 +1,49 @@
-# Getting Started With Matrix & MM Relay
+# Getting Started With Matrix & MMRelay
 
-Completely new to Matrix? You'll want two accounts to use MMRelay, one for the bot and a personal account for yourself. Follow these steps to create your personal account.
+If you are completely new to Matrix, start here. MMRelay normally uses two
+Matrix accounts:
 
-## Setting Up Matrix
+- a **dedicated bot account** used by the MMRelay service; and
+- your **personal Matrix account** used in your normal Matrix client.
 
-1. **Install a Matrix Client**:
-   - Download and install the [Element client](https://element.io/download) for your operating system
-   - While a web client is available, we recommend using the standalone version for your main Matrix account
+Before installing anything, read [How MMRelay Works](How-MMRelay-Works) for the
+bridge model, room/channel mapping, and identity boundary.
 
-2. **Create a Matrix Account**:
-   - Follow the instructions in Element to create a new account
-   - You can use matrix.org as your homeserver, or choose another public homeserver
+## 1. Set up your personal Matrix account
 
-3. **Join the M<>M Relay Community**:
-   - Follow [this link](https://matrix.to/#/#mmrelay:matrix.org) to join our project room
-   - Click "Continue" under the Element section
-   - You'll be guided to the M<>M Relay project room where you can ask questions and get help
+1. Install a Matrix client such as [Element](https://element.io/download).
+2. Create or sign in to your personal Matrix account.
+3. You can use matrix.org or another homeserver that meets your needs.
+4. Join [#mmrelay:matrix.org](https://matrix.to/#/#mmrelay:matrix.org) if you want project help or community discussion.
 
-## Setting Up M<>M Relay
+## 2. Prepare the MMRelay bot account
 
-After your personal account is setup, you have two main installation options:
+Create a separate Matrix account for the relay bot. The bot account is the
+actual Matrix sender for traffic relayed from Meshtastic, so keeping it separate
+from your personal account makes the bridge identity clear and easier to
+operate.
 
-### Traditional Installation
+The installation/authentication workflow will use this account when you run
+`mmrelay auth login` or provide supported container credentials.
 
-Continue with the [Installation Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/INSTRUCTIONS.md) for pip/pipx installation.
+## 3. Install MMRelay
 
-### Docker Installation (Recommended for Easy Deployment)
+Choose the deployment method that fits the host connected to your Meshtastic
+node:
 
-For containerized deployment with automatic dependency management, see the [Docker Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/DOCKER.md).
+- **[pip/pipx installation](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/INSTRUCTIONS.md)**
+- **[Docker](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/DOCKER.md)**
+- **[Helm](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/HELM.md)**
+- **[Kubernetes](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/KUBERNETES.md)**
 
-Docker provides isolated environment, easy updates, and consistent deployment across different systems.
+## 4. Configure the bridge
+
+Your configuration tells MMRelay:
+
+- how to connect to its Meshtastic node (`serial`, `ble`, or `tcp`/network);
+- which Matrix bot account/homeserver to use; and
+- which Matrix rooms map to which Meshtastic channels.
+
+Start with the [Installation Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/INSTRUCTIONS.md), then use the [Advanced Configuration Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/ADVANCED_CONFIGURATION.md) only when you need the additional controls.
+
+For encrypted Matrix rooms, also read the [E2EE Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/E2EE.md).
