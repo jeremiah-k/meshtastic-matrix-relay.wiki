@@ -1,5 +1,3 @@
-# How MMRelay Works
-
 MMRelay is a self-hosted bridge between a Meshtastic meshnet and Matrix. It
 runs continuously on a computer or server, connects to a Meshtastic node, and
 logs in to Matrix with a dedicated bot account.
