@@ -1,5 +1,3 @@
-# Getting Started With Matrix & MMRelay
-
 If you are completely new to Matrix, start here. MMRelay normally uses two
 Matrix accounts:
 
