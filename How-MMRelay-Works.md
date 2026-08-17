@@ -1,3 +1,5 @@
+# How MMRelay Works
+
 MMRelay is a self-hosted bridge between a Meshtastic meshnet and Matrix. It
 runs continuously on a computer or server, connects to a Meshtastic node, and
 logs in to Matrix with a dedicated bot account.
@@ -57,23 +59,22 @@ the Meshtastic mesh.
 
 ### The Meshtastic connection
 
-MMRelay supports three connection modes to that node:
+MMRelay supports all three Meshtastic device connection interfaces:
 
 - **Serial** — the node is attached directly to the MMRelay host.
 - **BLE** — the MMRelay host connects to the node over Bluetooth Low Energy.
 - **TCP / network** — the node is reachable by IP, commonly through Wi-Fi or Ethernet depending on its firmware and hardware.
 
-These are alternative ways to connect MMRelay to its Meshtastic node; they are
-not separate relay stages.
-
 ### MMRelay
 
-MMRelay is the bridge service. It runs on infrastructure you control, receives
-eligible traffic from either side, applies its configured mapping and relay
-rules, and sends the resulting traffic to the other side.
+MMRelay is the bridge: a Meshtastic client and a Matrix client in one process,
+with relay rules deciding which traffic crosses between them and how it is
+formatted on the way.
 
-MMRelay is not a Matrix client plugin and is not a public relay endpoint that
-other users configure remotely.
+Both are client connections, so there is no bridge infrastructure to operate:
+the Meshtastic side needs only your node, and the Matrix side logs in to an
+existing homeserver like any other Matrix account — unlike many Matrix
+bridges, you do not need to self-host a homeserver.
 
 ### Matrix
 
@@ -89,7 +90,7 @@ The `matrix_rooms` section maps a Meshtastic channel to a Matrix room:
 matrix_rooms:
   - id: "#field-ops:example.org"
     meshtastic_channel: 0
-  - id: "#weather:example.org"
+  - id: "#family:example.org"
     meshtastic_channel: 1
 ```
 
