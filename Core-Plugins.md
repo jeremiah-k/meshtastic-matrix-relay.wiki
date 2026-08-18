@@ -1,6 +1,6 @@
 # Core Plugins
 
-M<>M Relay includes several built-in plugins that extend its functionality. These plugins can be enabled in your configuration file.
+MMRelay includes several built-in plugins that extend its functionality. These plugins can be enabled in your configuration file.
 
 ## Matrix Reactions
 
@@ -108,7 +108,7 @@ With `require_bot_mention: false`:
 
 ## Using Plugin Commands
 
-Call a plugin by sending its command to the M<>M Relay bot in your Matrix room. Core plugins require @ mentions by default.
+Call a plugin by sending its command to the MMRelay bot in your Matrix room. Core plugins require @ mentions by default.
 
 For example, to use the map plugin, send:
 

@@ -1,2 +1,5 @@
 # Prettier friendly markdownlint config (all formatting rules disabled)
 extends: markdownlint/style/prettier
+# GitHub wiki renders the page filename as the title, so files must not
+# start with an H1 (it would double up in the GitHub interface).
+MD041: false

@@ -1,12 +1,12 @@
-# How MMRelay Works
-
 MMRelay is a self-hosted bridge between a Meshtastic meshnet and Matrix. It
 runs continuously on a computer or server, connects to a Meshtastic node, and
 logs in to Matrix with a dedicated bot account.
 
 The important idea is simple:
 
-**Meshtastic meshnet ⇄ Meshtastic node ⇄ MMRelay ⇄ Matrix rooms**
+```text
+Meshtastic meshnet ⇄ Meshtastic node ⇄ MMRelay ⇄ Matrix rooms
+```
 
 Only traffic covered by MMRelay's configuration crosses that boundary.
 
@@ -27,7 +27,7 @@ sequenceDiagram
 
 ## Why run it
 
-- **Reach the mesh from anywhere.** A Meshtastic mesh only covers as far as its
+- **Reach the mesh from anywhere.** A meshnet only covers as far as its
   radios. Bridged into a Matrix room, the mesh is reachable from any Matrix
   client with Internet access — you can keep up with (and talk to) your mesh
   from your phone while you're away from the radio, or from anywhere with
@@ -52,10 +52,12 @@ nodes or devices) communicate over the mesh and may relay packets for one
 another.
 
 MMRelay does not need a direct connection to every node. It communicates with
-the mesh through one Meshtastic node that is available to the MMRelay service.
-For an always-on bridge, dedicating a node to MMRelay is usually the simplest
-and most predictable setup, although the node is still a normal participant in
-the Meshtastic mesh.
+the mesh through one Meshtastic node. That node should be dedicated to MMRelay:
+no other clients (phone app, other instances) may connect to it while MMRelay
+is running, or they will fight over the radio connection. This is a Meshtastic
+firmware design limitation — a node serves one client at a time — not an
+MMRelay restriction. The dedicated node is still a normal participant in the
+Meshtastic mesh.
 
 ### The Meshtastic connection
 

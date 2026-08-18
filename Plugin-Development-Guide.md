@@ -1,6 +1,6 @@
 # Plugin Development Guide
 
-Welcome to the M<>M Relay Plugin Development Guide! This document will get you started with writing plugins for the relay system. Whether you want to add weather reports, track telemetry data, or create custom commands, this guide will show you how to extend the relay's functionality with your own plugins.
+Welcome to the MMRelay Plugin Development Guide! This document will get you started with writing plugins for the relay system. Whether you want to add weather reports, track telemetry data, or create custom commands, this guide will show you how to extend the relay's functionality with your own plugins.
 
 We'll cover everything from setting up your development environment to creating and deploying your first plugin. The examples are practical and ready to use, so you can start building right away.
 
@@ -98,16 +98,16 @@ custom-plugins:
 
 ## Prerequisites
 
-To develop plugins for M<>M Relay, you'll need:
+To develop plugins for MMRelay, you'll need:
 
 - Python 3.10+
-- A working installation of the M<>M Relay application
+- A working installation of the MMRelay application
 - Familiarity with Python and some experience with asynchronous programming (if you're new to these, this is a good way to learn!)
 - A text editor or IDE (e.g., VS Code, PyCharm. I prefer [VSCodium](https://vscodium.com/))
 
 ## Understanding the Plugin System
 
-Plugins in M<>M Relay are Python classes that extend what the relay can do. Think of them as mini-applications that can:
+Plugins in MMRelay are Python classes that extend what the relay can do. Think of them as mini-applications that can:
 
 - Respond to commands from Meshtastic devices or Matrix rooms
 - Store and retrieve data about nodes and users
