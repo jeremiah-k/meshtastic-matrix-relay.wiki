@@ -344,8 +344,36 @@ Each node entry shows:
 - SNR (signal-to-noise ratio in dB)
 - Hop distance (direct, N hops away)
 - Last seen time (relative)
+- Cached node status message, when received from supported firmware
 
-Displays connection error if the Meshtastic device is unreachable.
+Nodes appear in order of their last-heard time, newest first. Unknown or invalid
+timestamps appear last. Older firmware works with the same compact output and
+simply omits unreported status messages.
+
+Choose the fields and their order with `plugins.nodes.fields`:
+
+```yaml
+plugins:
+  nodes:
+    active: true
+    fields: ["name", "hardware", "power", "snr", "hops", "last_seen", "status"]
+```
+
+That example is the default. Other aliases include `short_name`, `long_name`,
+`node_id`, `node_num`, `role`, `public_key`, `battery`, `voltage`,
+`channel_utilization`, `air_util_tx`, `uptime`, `channel`, `favorite`, `latitude`,
+`longitude`, and `altitude`. Public keys are displayed as Base64 when cached as
+bytes.
+
+For additional cached data, select a leaf path such as
+`environmentMetrics.temperature` or `hostMetrics.freeMemory`. Available data
+depends on what the node has reported. Missing optional fields are omitted; a
+node with none of its selected fields has a `No fields available` entry.
+Malformed or empty field lists fall back to the defaults. Private keys, PSKs,
+passwords, administrative session passkeys, and other recognized secret-bearing
+paths are withheld even when configured. Whole containers are never displayed.
+
+The plugin displays a connection error if the Meshtastic device is unreachable.
 
 ## Drop Plugin
 
