@@ -27,6 +27,9 @@ This provides immediate visual confirmation that the bot received and processed 
 | `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering                                              |
 | `nodes`     | `!nodes`        | yes            | no            | List all nodes with short/long name, hardware model, battery, voltage, SNR, hops, and last seen time            |
 | `drop`      | `!drop`         | no             | yes           | Location-based message delivery; stores messages at a position and delivers them to nearby nodes as DMs         |
+| `mesh_beacon` | `!beacons`, `!mesh_beacon` | yes | native packets | Enable firmware listening and save received invitations; see [Mesh Beacon Plugin](Mesh-Beacon-Plugin) |
+
+The mesh_beacon plugin preserves broadcast settings while enabling listening and capturing invitations. See [Mesh Beacon Plugin](Mesh-Beacon-Plugin) for room routing, saved invitation commands, share URLs, and QR codes.
 
 ## Plugin Locations
 

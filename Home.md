@@ -23,6 +23,7 @@ dedicated bot account.
 ## Plugins and extensions
 
 - [Core Plugins](Core-Plugins)
+- [Mesh Beacon Plugin](Mesh-Beacon-Plugin) — received invitations, share URLs, and QR codes
 - [Community Plugin List](Community-Plugin-List)
 - [Plugin Development Guide](Plugin-Development-Guide)
 - [Extending Meshtastic Beyond Matrix](Extending-Meshtastic-Beyond-Matrix)
