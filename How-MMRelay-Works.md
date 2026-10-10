@@ -57,7 +57,7 @@ no other clients (phone app, other instances) may connect to it while MMRelay
 is running, or they will fight over the radio connection. This is a Meshtastic
 firmware design limitation — a node serves one client at a time — not an
 MMRelay restriction. The dedicated node is still a normal participant in the
-Meshtastic mesh.
+Meshtastic mesh. Meshtastic documents this [Client API connection limitation](https://meshtastic.org/docs/configuration/device-uis/meshtasticui/).
 
 ### The Meshtastic connection
 
@@ -109,6 +109,8 @@ that round-trips.
 
 Unmapped rooms and channels are not automatically bridged simply because the
 bot or Meshtastic node can see them.
+
+Plugins can have a separate room contract. The [remote-admin plugin](Remote-Admin-Plugin) lets the bot join a plugin-owned room that has no matrix_rooms entry. That room provides plugin commands rather than a mesh channel mapping; see the [Plugin Development Guide](Plugin-Development-Guide#plugin-owned-matrix-rooms).
 
 ## Meshtastic → Matrix
 

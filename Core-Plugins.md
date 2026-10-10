@@ -1,407 +1,184 @@
-# Core Plugins
+Core plugins ship with MMRelay. Enable the ones you need under `plugins` in your configuration; custom and community plugins use separate sections. See the [Plugin Development Guide](Plugin-Development-Guide) for installation and authoring.
 
-MMRelay includes several built-in plugins that extend its functionality. These plugins can be enabled in your configuration file.
+## Available plugins
 
-## Matrix Reactions
+| Plugin       | Matrix commands                           | Mesh commands                    | Purpose                                                                                                             |
+| ------------ | ----------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| help         | `!help`, `!help <command>`                | None                             | List commands from active plugins and show their descriptions.                                                      |
+| ping         | `!ping`                                   | `!ping`                          | Check that the relay can receive and respond to a message.                                                          |
+| health       | `!health`                                 | None                             | Summarize cached node count, battery, transmit air utilization, and SNR.                                            |
+| weather      | `!weather`, `!hourly`, `!daily`           | Same commands                    | Get conditions or forecasts using a location override or cached positions.                                          |
+| telemetry    | `!batteryLevel`, `!voltage`, `!airUtilTx` | None; records incoming telemetry | Graph hourly telemetry averages over the last 12 hours.                                                             |
+| map          | `!map`                                    | None                             | Render cached positions and reported precision circles.                                                             |
+| nodes        | `!nodes`                                  | None                             | Display cached node information with [filters, sorting, limits, and field selection](Nodes-Plugin#listing-queries). |
+| mesh_beacon  | `!beacons`, `!mesh_beacon`                | Receives native beacon packets   | Save mesh invitations and produce share URLs or QR codes.                                                           |
+| drop         | None                                      | `!drop <message>`                | Store a message at the sender's cached location for nearby-node pickup.                                             |
+| mesh_relay   | None                                      | None                             | Relay packet envelopes between mapped rooms and radios, separate from ordinary text bridging.                       |
+| debug        | None                                      | None                             | Log incoming packets at debug level without consuming them.                                                         |
+| remote_admin | `!admin` in its designated room           | None                             | Run authorized remote-node administration commands.                                                                 |
 
-All core plugins that handle Matrix commands send emoji reactions as feedback:
+Plugins that use firmware-specific features check the connected radio and installed client capabilities. See each guide for requirements and configuration.
 
-- ✅ (check mark) on success
-- ❌ (cross mark) on error
+## Configuration and command addressing
 
-This provides immediate visual confirmation that the bot received and processed the command.
-
-## Available Core Plugins
-
-| Plugin      | Command         | Matrix Support | Radio Support | Description                                                                                                     |
-| ----------- | --------------- | -------------- | ------------- | --------------------------------------------------------------------------------------------------------------- |
-| `help`      | `!help`         | yes            | no            | List all available commands; `!help <command>` shows description for a specific command                         |
-| `ping`      | `!ping`         | yes            | yes           | Check connectivity with the relay; explicit `!ping` replies with `pong!`; optional mimic mode remains mesh-side |
-| `health`    | `!health`       | yes            | no            | Show mesh health summary: node count, battery, air utilization, SNR, and low-battery node count                 |
-| `weather`   | `!weather`      | yes            | yes           | Current weather conditions with humidity, wind, precipitation, and optional marine forecasts                    |
-| `weather`   | `!hourly`       | yes            | yes           | Compact hourly forecast (+3h, +6h, +12h) with optional marine data                                              |
-| `weather`   | `!daily`        | yes            | yes           | 7-day daily weather summary with high/low temperatures and optional marine data                                 |
-| `telemetry` | `!batteryLevel` | yes            | no            | Graph of mesh battery level over the last 12 hours; accepts optional node argument (e.g. `!batteryLevel !ABC`)  |
-| `telemetry` | `!voltage`      | yes            | no            | Graph of mesh battery voltage over the last 12 hours; accepts optional node argument                            |
-| `telemetry` | `!airUtilTx`    | yes            | no            | Graph of mesh air utilization over the last 12 hours; accepts optional node argument                            |
-| `map`       | `!map`          | yes            | no            | Map of mesh radio nodes with precision circles and async rendering                                              |
-| `nodes`     | `!nodes`        | yes            | no            | List all nodes with short/long name, hardware model, battery, voltage, SNR, hops, and last seen time            |
-| `drop`      | `!drop`         | no             | yes           | Location-based message delivery; stores messages at a position and delivers them to nearby nodes as DMs         |
-| `mesh_beacon` | `!beacons`, `!mesh_beacon` | yes | native packets | Enable firmware listening and save received invitations; see [Mesh Beacon Plugin](Mesh-Beacon-Plugin) |
-
-The mesh_beacon plugin preserves broadcast settings while enabling listening and capturing invitations. See [Mesh Beacon Plugin](Mesh-Beacon-Plugin) for room routing, saved invitation commands, share URLs, and QR codes.
-
-## Plugin Locations
-
-Plugins are stored in standardized locations:
-
-- **Core Plugins**: Included in the package
-- **Custom Plugins**: `~/.mmrelay/plugins/custom/`
-- **Community Plugins**: `~/.mmrelay/plugins/community/`
-
-## Enabling Plugins
-
-To use a plugin, add it to the `plugins` section of your configuration file (`~/.mmrelay/config.yaml`) and set `active: true`:
-
-```yaml
-plugins:
-  ping:
-    active: true
-  map:
-    active: true
-  weather:
-    active: true
-```
-
-When plugins are activated, they appear in the startup logs:
-
-```text
-INFO: Plugins loaded: map, ping, weather
-```
-
-## Bot Command Requirements
-
-Core plugins require explicit @ mentions of the bot by default to prevent conflicts in busy Matrix rooms. This behavior can be configured globally or per-plugin.
-
-### Default Behavior
-
-- **Core plugins**: Require @ mentions (e.g., `@bot:matrix.org !map`)
-- **Custom plugins**: Do not require mentions by default
-
-### Configuration Options
-
-#### Global Configuration
-
-Set `require_bot_mention` in the plugins section to control all core plugins:
-
-```yaml
-plugins:
-  require_bot_mention: true # Default: true for core plugins
-  ping:
-    active: true
-  map:
-    active: true
-```
-
-#### Per-Plugin Overrides
-
-Override the global setting for individual plugins:
+On Linux and macOS, the default configuration file is `~/.mmrelay/config.yaml`; MMRELAY_HOME can select another runtime home. Windows uses its application-data location by default. Add entries to the existing `plugins` mapping:
 
 ```yaml
 plugins:
   require_bot_mention: true
   ping:
     active: true
-    require_bot_mention: false # Override: allow bare commands
-  map:
-    active: true # Uses global setting (true)
+  nodes:
+    active: true
+  weather:
+    active: true
+    require_bot_mention: false
 ```
 
-### Examples
+Core Matrix commands require a bot mention by default. Mention the bot in your Matrix client and send `!nodes`. The global plugins.require_bot_mention setting and a plugin's own setting can override this requirement. Custom and community plugins default to not requiring a mention unless configuration overrides that default. Remote admin has its own dedicated-room default.
 
-With `require_bot_mention: true` (default):
+Examples below omit the mention for readability. Matrix commands normally operate in mapped rooms; channels controls mesh-side responses for plugins that use the channel helper, not Matrix command permissions.
 
-- ✅ `@bot:matrix.org !map` - Works
-- ❌ `!map` - Ignored
+Many command plugins add ✅ or ❌ reactions. Reactions are not a universal plugin requirement and do not prove delivery to a remote radio. A mesh send can be accepted by the queue before transmission.
 
-With `require_bot_mention: false`:
+## Ping
 
-- ✅ `@bot:matrix.org !map` - Works
-- ✅ `!map` - Works
+`!ping` replies with `pong!` in the default mode. Mesh replies include a reply reference to the original packet. The plugin checks enabled channels and can respond to DMs addressed to the relay.
 
-## Using Plugin Commands
+```yaml
+plugins:
+  ping:
+    active: true
+    mimic_mode: false
+    display_hops: false
+    # channels: []  # Respond only to DMs on the mesh.
+```
 
-Call a plugin by sending its command to the MMRelay bot in your Matrix room. Core plugins require @ mentions by default.
+Enable mimic_mode to recognize full mesh messages such as `ping`, `Ping?`, and `!!!ping!!!`, mirroring their case and punctuation. It does not change Matrix matching. Messages such as `ping now` do not match. Up to five `!` or `?` wrapper characters on either side are mirrored; longer wrappers produce `Pong...`.
 
-For example, to use the map plugin, send:
+Enable display_hops to append a hop count to responses to packets with usable LoRa hop information. Direct and MQTT messages do not receive that suffix.
+
+## Help
+
+- `!help` lists command names from active plugins.
+- `!help weather` shows the weather plugin's description. Supply the name without a leading `!`.
+
+Plugins with no Matrix commands do not add entries. Help descriptions are plugin-provided; use the detailed guides for configuration and syntax.
+
+## Health
+
+`!health` summarizes the connected client's cached node database:
+
+- Total node count.
+- Average and median battery percentage.
+- Count of nodes at or below 10% battery.
+- Average and median transmit air utilization (airUtilTx).
+- Average and median SNR.
+
+These are reported metrics, not a live poll of every node or a connectivity guarantee. Health uses reported battery values; the nodes plugin's "Powered" display convention does not change this calculation.
+
+## Weather
+
+All three commands work on Matrix and the mesh:
+
+| Command    | Forecast                                                                |
+| ---------- | ----------------------------------------------------------------------- |
+| `!weather` | Current weather, including available humidity, wind, and precipitation. |
+| `!hourly`  | Compact forecast for +3, +6, and +12 hours.                             |
+| `!daily`   | Seven-day summary with daily highs and lows.                            |
+
+Supply a place name or coordinates directly after the command:
 
 ```text
-@bot:matrix.org !map
+!weather New York
+!hourly 40.7128,-74.0060
+!daily 40.7128 -74.0060
 ```
 
-Or configure `require_bot_mention: false` to allow bare commands like `!map`.
+There is no location= argument. On the mesh, an omitted override uses the sender's cached position when available, then falls back to the average of valid mesh positions. On Matrix, an omitted override uses the mesh average. Place names are geocoded through Open-Meteo.
 
-## Ping Plugin
-
-The Ping plugin provides a simple connectivity check on both Matrix and Meshtastic.
-
-### Standard Command Behavior
-
-The expected command is:
-
-- **`!ping`** → replies with `pong!` (default mode)
-
-This explicit response is normalized across Matrix and Meshtastic in default mode; mimic mode remains mesh-side only and uses mimic formatting rules.
-
-On Matrix, responses use ✅/❌ reactions for feedback. On the mesh, responses use `reply_id` for threading (linking the reply to the original ping packet).
-
-### Mimic Mode
-
-The plugin includes an optional mode that allows it to respond to bare ping-style mesh messages without requiring the `!` prefix. Matching must cover the full message (after trimming), not just the first word.
-
-Examples:
-
-- `ping` → `pong`
-- `!ping` → `!pong`
-- `Ping` → `Pong`
-- `PING` → `PONG`
-- `!PING` → `!PONG`
-- `Ping?` → `Pong?`
-- `PiNg!?!` → `PoNg!?!`
-- `PING!!!!?` → `PONG!!!!?`
-- `!!!ping!!!` → `!!!pong!!!`
-- `!!PInG?!!` → `!!POnG?!!`
-- `?!?Ping??` → `?!?Pong??`
-- `!!!!!Ping?????` → `!!!!!Pong?????`
-
-Ignored examples:
-
-- `ping now` → ignored
-- `ping me` → ignored
-- `how far does the ping go?` → ignored (not a bare ping-style message)
-
-Leading/trailing `!` and `?` wrappers are supported. Up to 5 wrapper characters on each side are mirrored. If either side exceeds 5, the response falls back to:
-
-- `Pong...`
-
-Fallback examples:
-
-- `!!!!!!Ping????` → `Pong...`
-- `??pIng!!!!!!` → `Pong...`
-
-### `mimic_mode` Configuration
-
-Because this behavior is optional and can generate extra mesh replies, it is disabled by default.
-
-```yaml
-plugins:
-  ping:
-    active: true
-    mimic_mode: false # Recommended default
-```
-
-Enable it if you want the original "playful" behavior:
-
-```yaml
-plugins:
-  ping:
-    active: true
-    mimic_mode: true
-```
-
-### Important Behavior Notes
-
-- `mimic_mode` only affects mesh-side matching of ping-style messages (with optional `!`/`?` wrappers).
-- When disabled, the plugin behaves like other commands and requires `!ping`.
-- `require_bot_mention` and `mimic_mode` control different things:
-  - `require_bot_mention` → Matrix mention requirement
-  - `mimic_mode` → mesh auto-response behavior
-
-## Help Plugin
-
-The Help plugin dynamically discovers and lists commands from all loaded plugins.
-
-- **`!help`** — lists all available commands from all loaded plugins
-- **`!help <command>`** — shows the description for a specific command (e.g. `!help !weather`)
-- Matrix only (no radio support)
-
-## Health Plugin
-
-The Health plugin provides a mesh health summary. Matrix only (no radio support).
-
-- **`!health`** — shows a mesh health summary
-
-Displayed metrics:
-
-- Total node count
-- Battery: average / median percentage
-- Nodes with low battery (≤10%)
-- Air utilization: average / median
-- SNR: average / median
-
-## Weather Plugin
-
-The Weather plugin provides weather forecasts for mesh radio nodes using their GPS locations. It supports multiple forecast modes, location overrides, marine forecasts, and configurable units.
-
-### Weather Commands
-
-- **`!weather`** - Shows current weather conditions with humidity, wind, and precipitation data
-- **`!hourly`** - Shows compact hourly forecast (+3h, +6h, +12h from current time)
-- **`!daily`** - Shows 7-day daily weather summary with high/low temperatures
-
-All three commands work on both Matrix and radio.
-
-### Location Options
-
-All commands support an optional `location=` parameter:
-
-- **Node Location**: Uses the radio node's GPS coordinates
-- **Custom Location**: `!weather location=New York, NY`
-- **Coordinates**: `!weather location=40.7128,-74.0060`
-
-### Marine Weather
-
-Weather now includes marine forecasts for locations near water:
-
-- Fetches wave height, wave period, and wave direction from the Open-Meteo marine API
-- Automatically combined with terrestrial weather when space allows (≤200 bytes UTF-8)
-- When the combined message exceeds the limit, marine data is sent as a separate message
-- Marine data respects the `units` setting (wave heights in meters or feet)
-
-### Units Configuration
-
-Controls temperature, wind speed, and wave height units:
+Marine forecasts are requested when coordinates are available. On the mesh, terrestrial and marine data are combined when they fit within 200 UTF-8 bytes; otherwise they are sent separately. Matrix replies can include both without that mesh payload limit.
 
 ```yaml
 plugins:
   weather:
     active: true
-    units: metric # "metric" (default) or "imperial"
-```
-
-- **`metric`** — temperatures in °C, wind speed in km/h, wave heights in meters
-- **`imperial`** — temperatures in °F, wind speed in mph, wave heights in feet
-
-### Command Aliases
-
-Custom aliases can be mapped to weather commands:
-
-```yaml
-plugins:
-  weather:
-    active: true
+    units: metric
     command_aliases:
-      meteo: daily
       wx: weather
+      meteo: daily
 ```
 
-This allows commands like `!meteo` (resolves to `!daily`) and `!wx` (resolves to `!weather`).
+metric is the default: °C, km/h, and meters. imperial uses °F, mph, and feet. These aliases enable `!wx` and `!meteo` on both interfaces.
 
-### Weather Features
+## Telemetry
 
-- Automatic geocoding via Open-Meteo API
-- Fallback to mesh average location if GPS is unavailable
-- Humidity, wind, and precipitation data
-- Marine forecasts (wave height, period, direction) when near water
-- Configurable units (metric/imperial)
-- Custom command aliases
-- Async processing
+`!batteryLevel`, `!voltage`, and `!airUtilTx` generate image graphs of hourly averages over the last 12 hours. Without arguments, they use stored records across nodes. To select one node, use the Meshtastic ID under which its telemetry was recorded:
 
-## Telemetry Plugin
+```text
+!batteryLevel !a4bf9d0c
+```
 
-The Telemetry plugin graphs mesh telemetry data over the last 12 hours. Matrix only (no radio support).
-
-Telemetry commands:
-
-- **`!batteryLevel`** — graph of mesh battery level over the last 12 hours
-- **`!voltage`** — graph of mesh battery voltage over the last 12 hours
-- **`!airUtilTx`** — graph of mesh air utilization over the last 12 hours
-
-All commands accept an optional node argument to graph a specific node:
-
-- **Network-wide**: `!batteryLevel` — shows hourly averages across all nodes
-- **Specific node**: `!batteryLevel !ABC` — shows data for the node with short name `ABC`
-
-Telemetry configuration:
+The argument is a node ID, not a short-name lookup. The plugin records telemetry received while active; it does not fetch historical data on demand. Record limits can make the available history shorter than the graph's 12-hour window.
 
 ```yaml
 plugins:
   telemetry:
     active: true
-    max_data_rows_per_node: 50 # Max stored data points per node (default: 50)
 ```
 
-- **`max_data_rows_per_node`** — limits the number of telemetry data points stored per node. Older entries are trimmed when the limit is reached.
-- Graphs rendered as images
-- 12-hour rolling window
+The implementation retains 50 records per node; older records are discarded when that limit is exceeded. This is a plugin class limit, not a max_data_rows_per_node configuration override.
 
-## Map Plugin
+## Map
 
-The Map plugin displays mesh radio nodes on a world map with precision circles showing node ranges. Node locations are randomly placed up to 10km away from their actual location to protect privacy. Uses async rendering for improved performance.
+`!map` renders cached positions with short-name labels. Circles show approximate uncertainty derived from firmware-reported precision bits; they do not show radio coverage or range.
 
-### Map Options
+The plugin uses cached coordinates directly. It does not randomly move nodes or add a privacy offset. Choose the precision shared by your nodes and the room audience accordingly.
 
-- **Default**: `!map` - Shows nodes with zoom level 12 and size 1000x1000px
-- **Custom Zoom**: `!map zoom=5` - Zoom level 0-30 (lower = more area, less detail)
-- **Custom Size**: `!map size=800,900` - Image dimensions in pixels (max 1000x1000)
-- **Combined**: `!map zoom=5 size=800,900` - Multiple options can be combined
-
-### Map Features
-
-- Precision circles based on firmware-reported precision bits
-- Async image generation to prevent blocking
-- Automatic centering on average node location
-- Labeled markers showing node short names
-
-## Nodes Plugin
-
-The Nodes plugin lists all nodes in the mesh network with detailed information. Matrix only (no radio support).
-
-- **`!nodes`** — lists all known mesh nodes
-
-Each node entry shows:
-
-- Short name and long name
-- Hardware model / device model
-- Battery percentage and voltage
-- SNR (signal-to-noise ratio in dB)
-- Hop distance (direct, N hops away)
-- Last seen time (relative)
-- Cached node status message, when received from supported firmware
-
-Nodes appear in order of their last-heard time, newest first. Unknown or invalid
-timestamps appear last. Older firmware works with the same compact output and
-simply omits unreported status messages.
-
-Choose the fields and their order with `plugins.nodes.fields`:
-
-```yaml
-plugins:
-  nodes:
-    active: true
-    fields: ["name", "hardware", "power", "snr", "hops", "last_seen", "status"]
+```text
+!map
+!map zoom=5
+!map size=800,900
+!map zoom=5 size=800,900
 ```
 
-That example is the default. Other aliases include `short_name`, `long_name`,
-`node_id`, `node_num`, `role`, `public_key`, `battery`, `voltage`,
-`channel_utilization`, `air_util_tx`, `uptime`, `channel`, `favorite`, `latitude`,
-`longitude`, and `altitude`. Public keys are displayed as Base64 when cached as
-bytes.
+Default zoom is 12 and default size is 1000 × 1000 pixels. Zoom accepts 0–30; dimensions are clamped to 1–1000 pixels. Configuration can set zoom, image_width, and image_height. The map centers on the average position and renders outside the event loop.
 
-For additional cached data, select a leaf path such as
-`environmentMetrics.temperature` or `hostMetrics.freeMemory`. Available data
-depends on what the node has reported. Missing optional fields are omitted; a
-node with none of its selected fields has a `No fields available` entry.
-Malformed or empty field lists fall back to the defaults. Private keys, PSKs,
-passwords, administrative session passkeys, and other recognized secret-bearing
-paths are withheld even when configured. Whole containers are never displayed.
+## Nodes
 
-The plugin displays a connection error if the Meshtastic device is unreachable.
+`!nodes` displays cached names, hardware, power, SNR, hops, relative last-seen time, and any received status message. Configure selected fields with plugins.nodes.fields.
 
-## Drop Plugin
+See [Nodes Plugin](Nodes-Plugin) for aliases, custom paths, credential screening, limits, sorting, filters, and per-listing fields.
 
-The Drop plugin provides location-based message delivery. Radio only (no Matrix commands).
+## Mesh Beacon
 
-- **`!drop <message>`** — stores a message at the sender's current GPS position
+mesh_beacon enables firmware listening and saves received invitations. Use `!beacons` to list invitations visible in the room and request details, share URLs, or QR codes.
 
-1. A node sends `!drop <message>` — the message is stored at that node's current GPS position
-2. When other nodes pass within the configured radius, they automatically receive the dropped message as a direct message (DM)
+See [Mesh Beacon Plugin](Mesh-Beacon-Plugin) for requirements, routing, moderator controls, and the distinction between receiving an offer and applying it. The plugin preserves broadcast settings; it does not configure broadcasts or automatically join an advertised mesh.
 
-Drop configuration:
+## Drop
+
+`!drop <message>` stores text at the sender's cached GPS position. As further packets arrive, the plugin checks the originating node's cached position and queues nearby drops as DMs. The original dropper cannot collect their own message.
 
 ```yaml
 plugins:
   drop:
     active: true
-    radius_km: 5 # Delivery radius in kilometers (default: 5)
+    radius_km: 5
 ```
 
-- **`radius_km`** — float, default 5. Controls how close a node must be to the drop location to receive the message.
-- Messages are delivered as DMs to nearby nodes
-- Requires GPS position from the sending node
+The default radius is 5 km. Pickup is packet-driven, not continuous tracking. A collected drop is removed from the store rather than delivered to every passing node. Missing positions prevent storage or pickup; queueing a DM does not confirm receipt.
 
-## Creating Your Own Plugins
+Drop has no Matrix command interface. The BasePlugin channel helper does not automatically restrict every plugin; Drop's handler does not apply it.
 
-We encourage users to contribute their own plugins. See the [Plugin Development Guide](Plugin-Development-Guide.md) for details.
+## Packet relay and debugging
 
-For a list of available community plugins, see the [Community Plugin List](Community-Plugin-List.md).
+mesh_relay carries serialized radio packets in Matrix event metadata for another compatible relay to process. It has no user commands and is separate from the normal text bridge. Enable it only when packet forwarding is intended; it can carry non-text application traffic.
+
+debug logs incoming Meshtastic packets at debug level and returns control to other plugins. Enabling it does not change the logging level or provide a command. Packet logs can contain message and node information.
+
+## Remote admin
+
+remote_admin runs authorized mtjk commands against known remote nodes from a designated Matrix room. It is disabled by default.
+
+See [Remote Admin Plugin](Remote-Admin-Plugin) for setup, power levels, command boundaries, timeouts, and the distinction between successful dispatch and a verified device result.

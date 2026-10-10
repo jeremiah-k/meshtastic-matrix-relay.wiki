@@ -1,6 +1,4 @@
-# MMRelay
-
-**Meshtastic ↔ Matrix Relay**
+Meshtastic ↔ Matrix Relay.
 
 MMRelay is a self-hosted bridge that relays eligible traffic between a
 Meshtastic meshnet and Matrix rooms. You run the service on your own computer or
@@ -23,7 +21,9 @@ dedicated bot account.
 ## Plugins and extensions
 
 - [Core Plugins](Core-Plugins)
+- [Nodes Plugin](Nodes-Plugin) — cached fields and listing queries
 - [Mesh Beacon Plugin](Mesh-Beacon-Plugin) — received invitations, share URLs, and QR codes
+- [Remote Admin Plugin](Remote-Admin-Plugin) — authorized administration from a dedicated Matrix room
 - [Community Plugin List](Community-Plugin-List)
 - [Plugin Development Guide](Plugin-Development-Guide)
 - [Extending Meshtastic Beyond Matrix](Extending-Meshtastic-Beyond-Matrix)
