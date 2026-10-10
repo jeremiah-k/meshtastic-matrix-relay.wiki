@@ -1,4 +1,4 @@
-If you are completely new to Matrix, start here. MMRelay normally uses two
+MMRelay normally uses two
 Matrix accounts:
 
 - a **dedicated bot account** used by the MMRelay service; and
@@ -45,3 +45,9 @@ Your configuration tells MMRelay:
 Start with the [Installation Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/INSTRUCTIONS.md), then use the [Advanced Configuration Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/ADVANCED_CONFIGURATION.md) only when you need the additional controls.
 
 For encrypted Matrix rooms, also read the [E2EE Guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/E2EE.md).
+
+## 5. Try a plugin command
+
+Enable the desired plugin in the existing plugins section and restart the relay. For example, enable nodes and mention the bot with `!nodes` in a mapped room. Core commands require a bot mention by default unless configuration overrides it.
+
+See [Core Plugins](Core-Plugins) for the command index and [Nodes Plugin](Nodes-Plugin) for field selection, filters, sorting, and limits.

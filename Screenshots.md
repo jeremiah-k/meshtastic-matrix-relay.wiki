@@ -1,6 +1,4 @@
-# Screenshots
-
-Here's a few screenshots to give you an example of what it looks like in both the Matrix rooms and the Meshtastic Android App.
+These screenshots illustrate Matrix rooms and the Meshtastic Android app. They are historical examples; client appearance, plugin output, and available commands can differ in installed versions. See [Core Plugins](Core-Plugins) for documented behavior.
 
 ![Matrix room interface](https://user-images.githubusercontent.com/17190268/235991887-8c8d0571-c279-4841-82dd-5e6c63ac3638.png)
 ![Meshtastic Android app main screen](https://user-images.githubusercontent.com/17190268/235544545-c93cccb2-3860-4418-a9bd-08d6c601fa3a.png)
