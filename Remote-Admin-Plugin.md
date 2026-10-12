@@ -13,7 +13,7 @@ plugins:
     max_output_chars: 2000
 ```
 
-Use the room's internal ID, not an alias, and invite the bot. The plugin declares it as a plugin-owned room, so it needs no matrix_rooms entry. Messages in an unmapped admin room are handled by the plugin and are not bridged to the mesh. Keep it separate from mapped relay rooms if ordinary chat must never be transmitted.
+Use the room's internal ID, not an alias, and invite the bot; the bot accepts the invite automatically. The plugin declares it as a plugin-owned room, so it needs no matrix_rooms entry. Messages in an unmapped admin room are handled by the plugin and are not bridged to the mesh. Keep it separate from mapped relay rooms if ordinary chat must never be transmitted; if the same room also appears in matrix_rooms, its messages relay to the mesh and the plugin logs a warning about the overlap at startup. The room can be encrypted — with E2EE enabled the bot still reads its messages.
 
 Only senders at or above power_level may execute commands. The default is 50, evaluated using Matrix room power levels. A bot mention is not required by default in this dedicated room; require_bot_mention can override that behavior.
 
@@ -26,18 +26,25 @@ Only senders at or above power_level may execute commands. The default is 50, ev
 !admin --dest !a4bf9d0c --reboot
 ```
 
---dest is required and must identify a remote node in the relay's database. The relay's own node, local and broadcast aliases, zero, and unknown nodes are refused. Being known does not authorize the node to accept administration; configure its Meshtastic admin permissions separately.
+--dest is required and must identify a remote node in the relay's database. The relay's own node, local and broadcast aliases, zero, and unknown nodes are refused. Being known does not authorize the node to accept administration; its Meshtastic admin permissions govern that (see Remote node requirements below).
 
 Commands are parsed and dispatched in-process against the existing connection. This is not a shell and does not start an arbitrary CLI subprocess. The executor allows specific read-only and routine verbs, rejects connection and interactive flags, and gates destructive verbs behind allow_destructive. Consult the installed command's help and error replies for accepted flags.
+
+Put flags before the operands of multi-value arguments such as --set: mtjk's parser would read `--set owner --dry-run` as setting the owner to the literal string `--dry-run`, so MMRelay refuses a line whose flags were swallowed as values instead of silently running a different command. --dry-run is accepted only alongside --set, and only when the installed mtjk embedded API advertises it; otherwise it is refused rather than emulated.
 
 Destructive operations include factory resets, node-database wipes, GPIO writes, and channel URL changes. Routine verbs can also affect service: rebooting interrupts a remote node even though it does not require allow_destructive.
 
 ## Execution and replies
 
-- One command executes at a time; a second request while busy is refused rather than run concurrently.
-- timeout defaults to 120 seconds and bounds supported mtjk waits, including a user-supplied --timeout. It does not forcibly kill a Python worker or guarantee an arbitrary blocking operation returns by the deadline.
-- Replies capture CLI diagnostics and results, with max_output_chars limiting displayed output. The default is 2000 characters.
+- One command executes at a time; a second request while busy is refused rather than run concurrently. Cancelling a Matrix request does not release the single-command guard until the in-flight radio operation finishes.
+- timeout defaults to 120 seconds and bounds supported mtjk waits, including a user-supplied --timeout, which tunes the budget rather than bypassing it. It does not forcibly kill a Python worker or guarantee an arbitrary blocking operation returns by the deadline.
+- A command is acknowledged with ⏳ and completes with ✅ or ❌ plus the exit code and captured plain-text output, truncated to max_output_chars (default 2000 characters). The remote node's text is never interpreted as HTML.
+- Every invocation is audited with the sender, a SHA-256 fingerprint of the command, and the outcome; raw arguments are not logged because they can contain join URLs or other credentials.
 - Successful dispatch or acknowledgement does not guarantee independently verified final device state. Check subsequent reads or the target when the result matters.
+
+## Remote node requirements
+
+Admin requests ride the relay node's admin channel — the first enabled channel literally named admin, else channel 0 — so the remote node must share that channel. Requests are PKI-encrypted on the wire: a firmware 2.5+ node accepts them only from senders whose public key appears in its admin key list. mtjk requests the admin session passkey automatically, and a remote that withholds admin rights fails the command with a timeout or NAK error in the reply.
 
 ## Room and credential handling
 
