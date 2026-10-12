@@ -15,7 +15,7 @@ plugins:
 
 Use the room's internal ID, not an alias, and invite the bot; the relay joins the room at startup and when invited, so an invite sent while the relay is down is picked up at the next start. Room IDs are opaque: rooms at version 12 and newer have domain-less IDs, while older rooms carry a :server suffix — copy the ID exactly as your client shows it and never append or strip a suffix, since the value must byte-match the room's actual ID. The plugin declares it as a plugin-owned room, so it needs no matrix_rooms entry. Messages in an unmapped admin room are handled by the plugin and are not bridged to the mesh. Keep it separate from mapped relay rooms if ordinary chat must never be transmitted; if the same room also appears in matrix_rooms, its messages relay to the mesh and the plugin logs a warning about the overlap at startup. The room can be encrypted — with E2EE enabled the bot still reads its messages.
 
-Only senders at or above power_level may execute commands. The default is 50, evaluated using Matrix room power levels. A bot mention is not required by default in this dedicated room; require_bot_mention can override that behavior.
+Only senders at or above power_level may execute commands. The default is 50, evaluated using Matrix room power levels. Rooms at version 12 and newer grant their creator intrinsic, undemotable power that no users-map entry can express (an empty users map is normal there — Element's Creator badge shows the same rule); the plugin authorizes the room creator accordingly. A bot mention is not required by default in this dedicated room; require_bot_mention can override that behavior.
 
 ## Commands
 
