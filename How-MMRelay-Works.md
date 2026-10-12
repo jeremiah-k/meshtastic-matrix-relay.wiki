@@ -92,9 +92,14 @@ The `matrix_rooms` section maps a Meshtastic channel to a Matrix room:
 matrix_rooms:
   - id: "#field-ops:example.org"
     meshtastic_channel: 0
-  - id: "#family:example.org"
+  - id: "!f1k3bpiTajwV7GYavhmCZLbDccuWqbDYNZ5FEzHYGM"
     meshtastic_channel: 1
 ```
+
+Room IDs and aliases are both accepted. Room IDs are opaque — rooms created
+at version 12 and newer have no `:server` suffix, while older rooms carry
+one — so copy the ID exactly as your client shows it and never append or
+strip a suffix; the value must byte-match the room's actual ID.
 
 Meshtastic firmware provides eight channels per node, numbered 0–7. MMRelay
 requires at least one mapped channel and supports mapping up to all eight.
