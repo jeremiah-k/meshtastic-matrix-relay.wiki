@@ -23,7 +23,7 @@ dedicated bot account.
 - [Core Plugins](Core-Plugins)
 - [Nodes Plugin](Nodes-Plugin) — cached fields and listing queries
 - [Mesh Beacon Plugin](Mesh-Beacon-Plugin) — received invitations, share URLs, and QR codes
-- [Remote Admin Plugin](Remote-Admin-Plugin) — authorized administration from a dedicated Matrix room
+- [Meshtastic CLI Plugin](Meshtastic-CLI-Plugin) — authorized administration from a dedicated Matrix room
 - [Community Plugin List](Community-Plugin-List)
 - [Plugin Development Guide](Plugin-Development-Guide)
 - [Extending Meshtastic Beyond Matrix](Extending-Meshtastic-Beyond-Matrix)

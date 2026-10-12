@@ -237,7 +237,7 @@ def get_unmapped_room_ids(self):
 
 These are class-level declarations and methods of your Plugin subclass. The dispatcher uses declared internal room IDs for invite/join handling and routes unmapped-room events to eligible plugins. It does not turn an unmapped room into a mesh bridge. The plugin must still validate the room and implement sender authorization; opting in does not authorize every event or sender.
 
-See [Remote Admin Plugin](Remote-Admin-Plugin) for an implementation with a dedicated room and power-level gate.
+See [Meshtastic CLI Plugin](Meshtastic-CLI-Plugin) for an implementation with a dedicated room and power-level gate.
 
 ## Verification and publishing
 

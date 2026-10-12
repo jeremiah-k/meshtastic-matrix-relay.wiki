@@ -10,7 +10,7 @@
 - [Core Plugins](Core-Plugins)
 - [Nodes](Nodes-Plugin)
 - [Mesh Beacon](Mesh-Beacon-Plugin)
-- [Remote Admin](Remote-Admin-Plugin)
+- [Meshtastic CLI](Meshtastic-CLI-Plugin)
 - [Community Plugins](Community-Plugin-List)
 - [Plugin Development](Plugin-Development-Guide)
 

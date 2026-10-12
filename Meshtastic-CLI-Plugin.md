@@ -1,10 +1,10 @@
-The remote_admin core plugin runs authorized mtjk administration commands against known remote mesh nodes from a dedicated Matrix room.
+The meshtastic_cli core plugin runs authorized mtjk administration commands against known remote mesh nodes from a dedicated Matrix room.
 
 ## Configure the admin room
 
 ```yaml
 plugins:
-  remote_admin:
+  meshtastic_cli:
     active: true
     admin_room: "!room_id:example.org"
     power_level: 50
@@ -20,10 +20,10 @@ Only senders at or above power_level may execute commands. The default is 50, ev
 ## Commands
 
 ```text
-!admin help
-!admin --dest !a4bf9d0c --get lora.region
-!admin --dest !a4bf9d0c --request-connection-status
-!admin --dest !a4bf9d0c --reboot
+!meshtastic help
+!meshtastic --dest !a4bf9d0c --get lora.region
+!meshtastic --dest !a4bf9d0c --request-connection-status
+!meshtastic --dest !a4bf9d0c --reboot
 ```
 
 --dest is required and must identify a remote node in the relay's database. The relay's own node, local and broadcast aliases, zero, and unknown nodes are refused. Being known does not authorize the node to accept administration; its Meshtastic admin permissions govern that (see Remote node requirements below).

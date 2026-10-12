@@ -2,20 +2,20 @@ Core plugins ship with MMRelay. Enable the ones you need under `plugins` in your
 
 ## Available plugins
 
-| Plugin       | Matrix commands                           | Mesh commands                    | Purpose                                                                                                             |
-| ------------ | ----------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| help         | `!help`, `!help <command>`                | None                             | List commands from active plugins and show their descriptions.                                                      |
-| ping         | `!ping`                                   | `!ping`                          | Check that the relay can receive and respond to a message.                                                          |
-| health       | `!health`                                 | None                             | Summarize cached node count, battery, transmit air utilization, and SNR.                                            |
-| weather      | `!weather`, `!hourly`, `!daily`           | Same commands                    | Get conditions or forecasts using a location override or cached positions.                                          |
-| telemetry    | `!batteryLevel`, `!voltage`, `!airUtilTx` | None; records incoming telemetry | Graph hourly telemetry averages over the last 12 hours.                                                             |
-| map          | `!map`                                    | None                             | Render cached positions and reported precision circles.                                                             |
-| nodes        | `!nodes`                                  | None                             | Display cached node information with [filters, sorting, limits, and field selection](Nodes-Plugin#listing-queries). |
-| mesh_beacon  | `!beacons`, `!mesh_beacon`                | Receives native beacon packets   | Save mesh invitations and produce share URLs or QR codes.                                                           |
-| drop         | None                                      | `!drop <message>`                | Store a message at the sender's cached location for nearby-node pickup.                                             |
-| mesh_relay   | None                                      | None                             | Relay packet envelopes between mapped rooms and radios, separate from ordinary text bridging.                       |
-| debug        | None                                      | None                             | Log incoming packets at debug level without consuming them.                                                         |
-| remote_admin | `!admin` in its designated room           | None                             | Run authorized remote-node administration commands.                                                                 |
+| Plugin         | Matrix commands                           | Mesh commands                    | Purpose                                                                                                             |
+| -------------- | ----------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| help           | `!help`, `!help <command>`                | None                             | List commands from active plugins and show their descriptions.                                                      |
+| ping           | `!ping`                                   | `!ping`                          | Check that the relay can receive and respond to a message.                                                          |
+| health         | `!health`                                 | None                             | Summarize cached node count, battery, transmit air utilization, and SNR.                                            |
+| weather        | `!weather`, `!hourly`, `!daily`           | Same commands                    | Get conditions or forecasts using a location override or cached positions.                                          |
+| telemetry      | `!batteryLevel`, `!voltage`, `!airUtilTx` | None; records incoming telemetry | Graph hourly telemetry averages over the last 12 hours.                                                             |
+| map            | `!map`                                    | None                             | Render cached positions and reported precision circles.                                                             |
+| nodes          | `!nodes`                                  | None                             | Display cached node information with [filters, sorting, limits, and field selection](Nodes-Plugin#listing-queries). |
+| mesh_beacon    | `!beacons`, `!mesh_beacon`                | Receives native beacon packets   | Save mesh invitations and produce share URLs or QR codes.                                                           |
+| drop           | None                                      | `!drop <message>`                | Store a message at the sender's cached location for nearby-node pickup.                                             |
+| mesh_relay     | None                                      | None                             | Relay packet envelopes between mapped rooms and radios, separate from ordinary text bridging.                       |
+| debug          | None                                      | None                             | Log incoming packets at debug level without consuming them.                                                         |
+| meshtastic_cli | `!meshtastic` in its designated room      | None                             | Run authorized remote-node administration commands.                                                                 |
 
 Plugins that use firmware-specific features check the connected radio and installed client capabilities. See each guide for requirements and configuration.
 
@@ -179,6 +179,6 @@ debug logs incoming Meshtastic packets at debug level and returns control to oth
 
 ## Remote admin
 
-remote_admin runs authorized mtjk commands against known remote nodes from a designated Matrix room. It is disabled by default.
+meshtastic_cli runs authorized mtjk commands against known remote nodes from a designated Matrix room. It is disabled by default.
 
-See [Remote Admin Plugin](Remote-Admin-Plugin) for setup, power levels, command boundaries, timeouts, and the distinction between successful dispatch and a verified device result.
+See [Meshtastic CLI Plugin](Meshtastic-CLI-Plugin) for setup, power levels, command boundaries, timeouts, and the distinction between successful dispatch and a verified device result.
