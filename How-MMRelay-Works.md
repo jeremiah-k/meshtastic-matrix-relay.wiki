@@ -92,7 +92,7 @@ The `matrix_rooms` section maps a Meshtastic channel to a Matrix room:
 matrix_rooms:
   - id: "#field-ops:example.org"
     meshtastic_channel: 0
-  - id: "!f1k3bpiTajwV7GYavhmCZLbDccuWqbDYNZ5FEzHYGM"
+  - id: "!Ah4tQ7vZn9WkP2mXrB6yJc8sLd3FgUeH5iK1oN0pRwz"
     meshtastic_channel: 1
 ```
 
