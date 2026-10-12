@@ -13,7 +13,7 @@ plugins:
     max_output_chars: 2000
 ```
 
-Use the room's internal ID, not an alias, and invite the bot; the bot accepts the invite automatically. The plugin declares it as a plugin-owned room, so it needs no matrix_rooms entry. Messages in an unmapped admin room are handled by the plugin and are not bridged to the mesh. Keep it separate from mapped relay rooms if ordinary chat must never be transmitted; if the same room also appears in matrix_rooms, its messages relay to the mesh and the plugin logs a warning about the overlap at startup. The room can be encrypted — with E2EE enabled the bot still reads its messages.
+Use the room's internal ID, not an alias, and invite the bot. Copying a room ID in Element omits the :server suffix; a value without it is rejected at startup with a warning naming the problem, so take the full ID from the room URL or a matrix.to link. The plugin declares it as a plugin-owned room, so it needs no matrix_rooms entry. Messages in an unmapped admin room are handled by the plugin and are not bridged to the mesh. Keep it separate from mapped relay rooms if ordinary chat must never be transmitted; if the same room also appears in matrix_rooms, its messages relay to the mesh and the plugin logs a warning about the overlap at startup. The room can be encrypted — with E2EE enabled the bot still reads its messages.
 
 Only senders at or above power_level may execute commands. The default is 50, evaluated using Matrix room power levels. A bot mention is not required by default in this dedicated room; require_bot_mention can override that behavior.
 
