@@ -177,7 +177,7 @@ mesh_relay carries serialized radio packets in Matrix event metadata for another
 
 debug logs incoming Meshtastic packets at debug level and returns control to other plugins. Enabling it does not change the logging level or provide a command. Packet logs can contain message and node information.
 
-## Remote admin
+## Meshtastic CLI
 
 meshtastic_cli runs authorized mtjk commands against known remote nodes from a designated Matrix room. It is disabled by default.
 

@@ -171,7 +171,7 @@ is_channel_enabled(channel, is_direct_message=True) permits a DM regardless of c
 | send_matrix_message(room_id, message, formatted=True, reply_to_event_id=None) | Await it.                                                             | Matrix send response, error response, or None if a client is unavailable. |
 | send_matrix_reaction(room_id, event_id, emoji)                                | Await it.                                                             | Feedback reaction; not a delivery acknowledgement.                        |
 
-Use reply_id for a mesh packet reference and reply_to_event_id for a Matrix reply. formatted=False sends literal text without Markdown conversion. Prefer these helpers over a module-global client or a separate connection owned by the plugin. connect_meshtastic is synchronous; access it through asyncio.to_thread in async handlers when necessary.
+Use reply_id for a mesh packet reference and reply_to_event_id for a Matrix reply. formatted=False sends literal text without Markdown conversion. Matrix messages and reactions use the relay's unverified-device policy in encrypted rooms. Prefer these helpers over a module-global client or a separate connection owned by the plugin. connect_meshtastic is synchronous; access it through asyncio.to_thread in async handlers when necessary.
 
 Queue pacing is controlled by meshtastic.message_delay. get_response_delay exposes the configured, minimum-clamped delay if a plugin needs to space a sequence of responses. Do not add sleeps to every single reply or use blocking time.sleep inside async handlers.
 
@@ -236,6 +236,10 @@ def get_unmapped_room_ids(self):
 ```
 
 These are class-level declarations and methods of your Plugin subclass. The dispatcher uses declared internal room IDs for invite/join handling and routes unmapped-room events to eligible plugins. It does not turn an unmapped room into a mesh bridge. The plugin must still validate the room and implement sender authorization; opting in does not authorize every event or sender.
+
+The relay collects declarations off the event loop and attempts startup joins, skipping rooms already joined through matrix_rooms. A failed plugin-room join is logged and does not stop the mapped relay or other plugin-room joins. Live invites use the exact internal room ID; mutable aliases cannot grant plugin ownership.
+
+When multiple plugins declare the same room, handlers run in priority order until one returns True. A decline or isolated handler exception allows the next owner to run; a claimed event stops dispatch.
 
 See [Meshtastic CLI Plugin](Meshtastic-CLI-Plugin) for an implementation with a dedicated room and power-level gate.
 

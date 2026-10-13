@@ -17,6 +17,8 @@ Use the room's internal ID, not an alias, and invite the bot; the relay joins th
 
 Only senders at or above power_level may execute commands. The default is 50, evaluated using Matrix room power levels. Rooms at version 12 and newer grant their creator intrinsic, undemotable power that no users-map entry can express (an empty users map is normal there — Element's Creator badge shows the same rule); the plugin authorizes the room creator accordingly. A bot mention is not required by default in this dedicated room; require_bot_mention can override that behavior.
 
+Authorization checks fresh room state for each command. Removing a sender's power-level override revokes access even if nio retains the entry in its room cache. If room state cannot be fetched, the command is refused. Help remains available without execution permission.
+
 ## Commands
 
 ```text
@@ -34,13 +36,21 @@ Put flags before the operands of multi-value arguments such as --set: mtjk's par
 
 Destructive operations include factory resets, node-database wipes, GPIO writes, and channel URL changes. Routine verbs can also affect service: rebooting interrupts a remote node even though it does not require allow_destructive.
 
+Generic field writes enforce the same destructive tier: --set lora.* and --set security.* require allow_destructive: true, as do --ch-set changes to psk, name, or role. CamelCase field names and whitespace around dotted path components do not bypass this check. Other routine writes remain allowed; allow_destructive: false is not a read-only mode.
+
 ## Execution and replies
 
 - One command executes at a time; a second request while busy is refused rather than run concurrently. Cancelling a Matrix request does not release the single-command guard until the in-flight radio operation finishes.
+- A command arriving during reconnection or shutdown, or without a ready relay-owned connection, is refused promptly. The worker never starts its own transport; commands can execute after the relay reconnects.
 - timeout defaults to 120 seconds and bounds supported mtjk waits, including a user-supplied --timeout, which tunes the budget rather than bypassing it. It does not forcibly kill a Python worker or guarantee an arbitrary blocking operation returns by the deadline.
 - A command is acknowledged with ⏳ and completes with ✅ or ❌ plus the exit code and captured plain-text output, truncated to max_output_chars (default 2000 characters). The remote node's text is never interpreted as HTML.
+- Help, refusals, and command output use the same unverified-device policy as relay messages and reactions, so an encrypted admin room can receive replies when members have unverified devices.
 - Every invocation is audited with the sender, a SHA-256 fingerprint of the command, and the outcome; raw arguments are not logged because they can contain join URLs or other credentials.
 - Successful dispatch or acknowledgement does not guarantee independently verified final device state. Check subsequent reads or the target when the result matters.
+
+If a plugin-owned room cannot be joined at startup, the relay logs the failure and continues joining other rooms and serving mapped relay traffic. Invite handling can retry when the bot is invited later.
+
+MMRelay pins a published mtjk release with embedded command API version 1. Install the relay's declared dependency; do not install upstream meshtastic in the same environment because it shares the Python package namespace.
 
 ## Remote node requirements
 

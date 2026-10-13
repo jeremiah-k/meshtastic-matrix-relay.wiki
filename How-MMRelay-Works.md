@@ -115,7 +115,7 @@ that round-trips.
 Unmapped rooms and channels are not automatically bridged simply because the
 bot or Meshtastic node can see them.
 
-Plugins can have a separate room contract. The [remote-admin plugin](Remote-Admin-Plugin) lets the bot join a plugin-owned room that has no matrix_rooms entry. That room provides plugin commands rather than a mesh channel mapping; see the [Plugin Development Guide](Plugin-Development-Guide#plugin-owned-matrix-rooms).
+Plugins can have a separate room contract. The [Meshtastic CLI plugin](Meshtastic-CLI-Plugin) lets the bot join a plugin-owned room that has no matrix_rooms entry. That room provides plugin commands rather than a mesh channel mapping; see the [Plugin Development Guide](Plugin-Development-Guide#plugin-owned-matrix-rooms).
 
 ## Meshtastic → Matrix
 
