@@ -39,6 +39,8 @@ node:
 
 The installer keeps writable data under `%LOCALAPPDATA%\mmrelay`, separate from the executable directory. Existing installer-directory homes and the historical `%LOCALAPPDATA%\mmrelay\mmrelay` location remain discoverable; installing an upgrade does not automatically move their data.
 
+Applicable interactive upgrades show an unchecked **Review and migrate existing MMRelay data** option on the Finish page. Selecting it opens the preview-and-confirm flow before any selected relay launch. Fresh installs, migrated homes, explicit overrides, occupied destinations, and silent installs do not get the offer. Applicable homes also receive one startup reminder until relocated.
+
 To relocate an existing home, stop MMRelay and choose **MM Relay Migrate Data** from the Start menu. The shortcut previews the selected source and destination and asks for confirmation. It refuses occupied destinations and explicit home overrides, and saves a source snapshot before moving credentials, database contents, and plugin state. Keep an independent backup and verify the relay before removing migration backups. See the [Windows migration guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/MIGRATION_1.3.md#windows-specific-notes).
 
 The **MM Relay Config** shortcut follows the active data home before and after migration. Installer-generated configuration requires a full Matrix user ID, such as `@relay:example.org`, rather than only the account's local username. Windows does not support Matrix E2EE.
