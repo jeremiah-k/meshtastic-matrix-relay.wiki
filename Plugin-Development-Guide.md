@@ -52,7 +52,15 @@ Replace the example URL and hash with your repository and an actual commit. Ref 
 
 Community plugins run in the relay process with its permissions. Use trusted sources. Repository URLs are validated against the supported host policy; the default allowed hosts are GitHub, GitLab, Codeberg, and Bitbucket.
 
-Dependency installation is disabled by default. Opt in with install_requirements: true only when needed and trusted. An explicit commit, tag, or branch is required for automatic dependency installation; tag and branch refs produce warnings. Installation is tracked per resolved commit. Custom plugins need their dependencies installed into MMRelay's environment manually. See the repository's [plugin-loading implementation](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/src/mmrelay/plugin_loader.py) for environment and dependency-policy details.
+Dependency installation is disabled by default. Opt in with install_requirements: true only when needed and trusted. An explicit commit, tag, or branch is required for automatic dependency installation; tag and branch refs produce warnings. Installation is tracked per resolved commit, effective requirements, and install target. Custom plugins can retry a missing dependency automatically, although the import name may differ from its distribution name; install those dependencies explicitly when necessary. See the repository's [plugin-loading implementation](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/src/mmrelay/plugin_loader.py) for environment and dependency-policy details.
+
+### Windows executable dependencies
+
+The Windows installer bundles a private Python/pip runtime matching the frozen application's Python version and architecture. No separate Python installation is required. Git must be available on PATH to clone community repositories. Community dependency installs retain the same security opt-in and explicit-ref requirements.
+
+Frozen dependency installs request compatible prebuilt wheels, including Windows native-extension wheels. Dependencies are staged before being merged into `MMRELAY_HOME/plugins/deps/<Python-ABI>-<platform>/`, persist across restarts, and remain separate across Python ABI upgrades. System Python configuration does not redirect the private installer. File-based custom plugins use this runtime for missing-dependency retries as well.
+
+Source-only dependencies are unsupported by the executable; use a pip/pipx installation with the required build tools for those plugins. The private runtime is an installation tool, not a sandbox: plugins and dependencies run trusted code with the relay's permissions.
 
 ## Complete responder example
 
