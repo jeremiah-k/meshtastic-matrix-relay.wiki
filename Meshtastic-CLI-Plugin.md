@@ -36,7 +36,9 @@ Put flags before the operands of multi-value arguments such as --set: mtjk's par
 
 Destructive operations include factory resets, node-database wipes, GPIO writes, and channel URL changes. Routine verbs can also affect service: rebooting interrupts a remote node even though it does not require allow_destructive.
 
-Generic field writes enforce the same destructive tier: --set lora.* and --set security.* require allow_destructive: true, as do --ch-set changes to psk, name, or role. CamelCase field names and whitespace around dotted path components do not bypass this check. Other routine writes remain allowed; allow_destructive: false is not a read-only mode.
+Generic field writes enforce the same destructive tier: --set writes to lora, security, bluetooth, network, mqtt, and serial require allow_destructive: true, as do --ch-set changes to psk, name, or role. This includes pairing credentials, WiFi/MQTT credentials, and serial-console settings. The gate uses mtjk's own normalization, including leading underscores, camelCase names, and whitespace around dotted components. Other routine writes remain allowed; allow_destructive: false is not a read-only mode.
+
+power_level must be positive. Zero, negative, and invalid values fall back to 50, so a zero threshold cannot accidentally grant command authority to ordinary room members.
 
 ## Execution and replies
 
@@ -47,6 +49,8 @@ Generic field writes enforce the same destructive tier: --set lora.* and --set s
 - Help, refusals, and command output use the same unverified-device policy as relay messages and reactions, so an encrypted admin room can receive replies when members have unverified devices.
 - Every invocation is audited with the sender, a SHA-256 fingerprint of the command, and the outcome; raw arguments are not logged because they can contain join URLs or other credentials.
 - Successful dispatch or acknowledgement does not guarantee independently verified final device state. Check subsequent reads or the target when the result matters.
+
+If backend transport I/O never returns, the plugin stays busy until the relay process is restarted. The guard must remain held while its worker runs to prevent overlapping radio commands. A cancelled handler drains its worker but can omit the final Matrix reply.
 
 If a plugin-owned room cannot be joined at startup, the relay logs the failure and continues joining other rooms and serving mapped relay traffic. Invite handling can retry when the bot is invited later.
 
