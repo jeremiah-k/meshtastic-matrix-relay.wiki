@@ -1,4 +1,4 @@
-The meshtastic_cli core plugin runs authorized mtjk administration commands against known remote mesh nodes from a dedicated Matrix room.
+The meshtastic_cli core plugin runs authorized [mtjk](https://github.com/jeremiah-k/mtjk) administration commands against known remote mesh nodes from a dedicated Matrix room.
 
 ## Configure the admin room
 
