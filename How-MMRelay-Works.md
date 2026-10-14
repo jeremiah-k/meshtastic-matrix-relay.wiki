@@ -57,7 +57,7 @@ no other clients (phone app, other instances) may connect to it while MMRelay
 is running, or they will fight over the radio connection. This is a Meshtastic
 firmware design limitation — a node serves one client at a time — not an
 MMRelay restriction. The dedicated node is still a normal participant in the
-Meshtastic mesh. Meshtastic documents this [Client API connection limitation](https://meshtastic.org/docs/configuration/device-uis/meshtasticui/).
+Meshtastic mesh.
 
 ### The Meshtastic connection
 
