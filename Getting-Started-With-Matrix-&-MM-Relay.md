@@ -43,6 +43,8 @@ Applicable interactive upgrades show an unchecked **Review and migrate existing 
 
 To relocate an existing home, stop MMRelay and choose **MM Relay Migrate Data** from the Start menu. The shortcut previews the selected source and destination and asks for confirmation. It refuses occupied destinations and explicit home overrides, and saves a source snapshot before moving credentials, database contents, and plugin state. Keep an independent backup and verify the relay before removing migration backups. See the [Windows migration guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/MIGRATION_1.3.md#windows-specific-notes).
 
+Successful migration also archives redundant legacy SQLite databases and their sidecars under the active home's `.migration_backups/legacy-databases-*` directory, verifies every copy, and removes those files from the legacy directories. The active database and unrelated files are preserved. Retain the backups until the relay has been verified.
+
 The **MM Relay Config** shortcut follows the active data home before and after migration. Installer-generated configuration requires a full Matrix user ID, such as `@relay:example.org`, rather than only the account's local username. Windows does not support Matrix E2EE.
 
 ## 4. Configure the bridge
