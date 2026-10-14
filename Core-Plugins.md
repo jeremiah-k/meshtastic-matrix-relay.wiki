@@ -1,3 +1,5 @@
+# Core Plugins
+
 Core plugins ship with MMRelay. Enable the ones you need under `plugins` in your configuration; custom and community plugins use separate sections. See the [Plugin Development Guide](Plugin-Development-Guide) for installation and authoring.
 
 ## Available plugins
@@ -23,6 +25,11 @@ Plugins that use firmware-specific features check the connected radio and instal
 
 On Linux and macOS, the default configuration file is `~/.mmrelay/config.yaml`; MMRELAY_HOME can select another runtime home. Windows uses its application-data location by default. Add entries to the existing `plugins` mapping:
 
+1. Run `mmrelay paths` with the same home overrides as your running relay, then edit its configuration. Windows users can open it with **MM Relay Config** or `mmrelay config edit`.
+2. Enable a small set of plugins using the example below. Merge entries into the existing `plugins` mapping rather than adding a second top-level key.
+3. Restart the relay and check that the `Plugins: Loaded:` log includes those names.
+4. In a mapped Matrix room, mention the bot and send `!ping`; expect `pong!`. Then try `!help` to see commands from the plugins that actually loaded.
+
 ```yaml
 plugins:
   require_bot_mention: true
@@ -35,7 +42,9 @@ plugins:
     require_bot_mention: false
 ```
 
-Core Matrix commands require a bot mention by default. Mention the bot in your Matrix client and send `!nodes`. The global plugins.require_bot_mention setting and a plugin's own setting can override this requirement. Custom and community plugins default to not requiring a mention unless configuration overrides that default. Remote admin has its own dedicated-room default.
+Core Matrix commands require a bot mention by default. Mention the bot in your Matrix client and send `!nodes`. The global plugins.require_bot_mention setting and a plugin's own setting can override this requirement. Custom and community plugins default to not requiring a mention unless configuration overrides that default. Meshtastic CLI has its own dedicated-room default.
+
+For the example above, mentioning the bot is required for `!ping` and `!nodes`, but a bare `!weather` is accepted because that plugin overrides the setting. Select the bot's mention in your Matrix client; typing another account's name is not a mention of the relay. If a command is silent, check membership, the room mapping, startup errors, and mention settings before enabling more plugins.
 
 Examples below omit the mention for readability. Matrix commands normally operate in mapped rooms; channels controls mesh-side responses for plugins that use the channel helper, not Matrix command permissions.
 
@@ -55,6 +64,18 @@ plugins:
 ```
 
 Enable mimic_mode to recognize full mesh messages such as `ping`, `Ping?`, and `!!!ping!!!`, mirroring their case and punctuation. It does not change Matrix matching. Messages such as `ping now` do not match. Up to five `!` or `?` wrapper characters on either side are mirrored; longer wrappers produce `Pong...`.
+
+With `mimic_mode: true`, for example:
+
+| Mesh message | Reply |
+| --- | --- |
+| `ping` | `pong` |
+| `!PING` | `!PONG` |
+| `Ping?` | `Pong?` |
+| `!!!ping!!!` | `!!!pong!!!` |
+| `ping now` | No ping reply. |
+
+Use explicit `!ping` when mimic mode is disabled. `require_bot_mention` changes Matrix addressing; it does not enable or disable mesh mimic matching.
 
 Enable display_hops to append a hop count to responses to packets with usable LoRa hop information. Direct and MQTT messages do not receive that suffix.
 
@@ -121,6 +142,8 @@ metric is the default: °C, km/h, and meters. imperial uses °F, mph, and feet. 
 
 The argument is a node ID, not a short-name lookup. The plugin records telemetry received while active; it does not fetch historical data on demand. Record limits can make the available history shorter than the graph's 12-hour window.
 
+Start with `!batteryLevel` for the stored network-wide data, then use `!batteryLevel !a4bf9d0c` to select one node. If a graph is empty, allow the active plugin to receive telemetry and check the node's reported ID; restarting it cannot recover records that were never received.
+
 ```yaml
 plugins:
   telemetry:
@@ -144,11 +167,26 @@ The plugin uses cached coordinates directly. It does not randomly move nodes or 
 
 Default zoom is 12 and default size is 1000 × 1000 pixels. Zoom accepts 0–30; dimensions are clamped to 1–1000 pixels. Configuration can set zoom, image_width, and image_height. The map centers on the average position and renders outside the event loop.
 
+To change the defaults rather than specifying options on each command:
+
+```yaml
+plugins:
+  map:
+    active: true
+    zoom: 10
+    image_width: 800
+    image_height: 900
+```
+
+Restart after changing configuration. If no map is available, check whether the connected client's node cache contains usable positions; the command does not request a new GPS fix from every node.
+
 ## Nodes
 
 `!nodes` displays cached names, hardware, power, SNR, hops, relative last-seen time, and any received status message. Configure selected fields with plugins.nodes.fields.
 
 See [Nodes Plugin](Nodes-Plugin) for aliases, custom paths, credential screening, limits, sorting, filters, and per-listing fields.
+
+For a first query, try `!nodes limit 10`, then `!nodes sort snr desc limit 5` to inspect the strongest cached SNR readings. Use `!nodes help` for syntax. The linked guide contains the copyable field configuration and the complete filter examples.
 
 ## Mesh Beacon
 
