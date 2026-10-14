@@ -65,8 +65,8 @@ Every admin request is PKI-encrypted: mtjk sends it under the destination's publ
 Authorize the relay once per target node with [mtjk](https://github.com/jeremiah-k/mtjk) against that node directly, because a node that does not yet trust the relay cannot be commanded by the relay:
 
 1. Read the relay node's public key with `meshtastic --get security.public_key`, running on the relay host or from a console attached to the relay's radio.
-2. Attach mtjk to the target node over USB or Bluetooth.
-3. Add the key on the target with `meshtastic --set security.admin_key base64:<key>`. An admin key is a public key, not a secret, and `0x<hex>` is accepted for the same value. Firmware stores at most three entries, so retire a key you no longer want instead of accumulating them. `meshtastic --describe-field security.admin_key` prints the field's type and description without connecting to a radio.
+2. Connect mtjk to the target node and confirm you reached the right radio: `meshtastic --info` prints the connected node's configuration. Choose the transport that reaches it — serial is the default, `--port /dev/ttyUSB0` names a specific port, `--ble` selects a Bluetooth device (`--ble-scan` lists what is in range), and `--tcp <address>` or `--tcp <address>:4403` reaches a networked node. The transports are mutually exclusive, and each one works with the remaining steps unchanged.
+3. Add the key on the target with `meshtastic --set security.admin_key base64:<key>`, using the same transport flag. An admin key is a public key, not a secret, and `0x<hex>` is accepted for the same value. Firmware stores at most three entries, so retire a key you no longer want instead of accumulating them.
 4. Confirm from the admin room with a read-only command such as `!meshtastic --dest !a4bf9d0c --get lora.region`. A timeout or a `PKI_FAILED` reply means the target still does not list the relay's key.
 
 Firmware also keeps a legacy path that accepts unencrypted admin messages on a channel named admin when the target enables `security.admin_channel_enabled`. It is off by default, untested with this relay, and not recommended; PKI authorization is the supported route.
