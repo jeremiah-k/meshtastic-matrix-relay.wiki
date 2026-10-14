@@ -47,6 +47,8 @@ Successful migration also archives redundant legacy SQLite databases and their s
 
 The **MM Relay Config** shortcut follows the active data home before and after migration. Installer-generated configuration requires a full Matrix user ID, such as `@relay:example.org`, rather than only the account's local username. Windows does not support Matrix E2EE.
 
+**MM Relay Setup Authentication** retains password login. **MM Relay OAuth Login** starts experimental native OAuth: enter the homeserver, open the displayed HTTPS address on a trusted device, approve the displayed code, and keep the command window open until credentials are saved. OAuth can be used on Windows for unencrypted rooms when the server supports native device authorization and public-client registration; E2EE remains unsupported. Existing credentials are not replaced automatically. See the [OAuth guide](https://github.com/jeremiah-k/meshtastic-matrix-relay/blob/main/docs/MATRIX_OAUTH.md) for requirements and session changes. Upgrades remove the historical **Setup Authentication** shortcut alias in the selected Start-menu group.
+
 ## 4. Configure the bridge
 
 Your configuration tells MMRelay:
