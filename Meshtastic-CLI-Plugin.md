@@ -60,7 +60,16 @@ MMRelay pins a published mtjk release with embedded command API version 1. Insta
 
 ## Remote node requirements
 
-Admin requests ride the relay node's admin channel — the first enabled channel literally named admin, else channel 0 — so the remote node must share that channel. Requests are PKI-encrypted on the wire: a firmware 2.5+ node accepts them only from senders whose public key appears in its admin key list. mtjk requests the admin session passkey automatically, and a remote that withholds admin rights fails the command with a timeout or NAK error in the reply.
+Every admin request is PKI-encrypted: mtjk sends it under the destination's public key, and firmware authorizes it against the target's `security.admin_key` list. A node whose list omits the relay node's public key refuses the request — the reply carries `ERROR: RequestRejectedError: PKI_FAILED` when the router rejects it, and otherwise the command ends in a timeout. mtjk obtains the admin session passkey automatically, so nothing has to be configured on the relay itself.
+
+Authorize the relay once per target node with [mtjk](https://github.com/jeremiah-k/mtjk) against that node directly, because a node that does not yet trust the relay cannot be commanded by the relay:
+
+1. Read the relay node's public key with `meshtastic --get security.public_key`, running on the relay host or from a console attached to the relay's radio.
+2. Attach mtjk to the target node over USB or Bluetooth.
+3. Add the key on the target with `meshtastic --set security.admin_key base64:<key>`. An admin key is a public key, not a secret, and `0x<hex>` is accepted for the same value. Firmware stores at most three entries, so retire a key you no longer want instead of accumulating them. `meshtastic --describe-field security.admin_key` prints the field's type and description without connecting to a radio.
+4. Confirm from the admin room with a read-only command such as `!meshtastic --dest !a4bf9d0c --get lora.region`. A timeout or a `PKI_FAILED` reply means the target still does not list the relay's key.
+
+Firmware also keeps a legacy path that accepts unencrypted admin messages on a channel named admin when the target enables `security.admin_channel_enabled`. It is off by default, untested with this relay, and not recommended; PKI authorization is the supported route.
 
 ## Room and credential handling
 
